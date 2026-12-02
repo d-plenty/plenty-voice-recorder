@@ -66,7 +66,6 @@ class RecSettingsActivity : RecBaseActivity() {
                     )
                 ),
             ),
-            bin = false,
             helpUrl = "$REPO#readme",
             aboutPage = ABOUT,
         )

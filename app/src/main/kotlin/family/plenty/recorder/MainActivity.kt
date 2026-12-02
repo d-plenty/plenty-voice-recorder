@@ -161,6 +161,7 @@ class MainActivity : RecBaseActivity() {
         }
         lastKey = ""
         drawPlayer()
+        family.plenty.bin.PlentyBin.tellIfPending(this)
     }
 
     private fun row(r: RecStore.Recording): View {
@@ -220,7 +221,7 @@ class MainActivity : RecBaseActivity() {
             getString(R.string.rec_add_note) to { note(r) },
             getString(R.string.rec_share) to { share(r) },
             getString(R.string.rec_delete) to {
-                PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_sure), getString(R.string.rec_delete), {
+                PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_bin), getString(R.string.rec_delete), {
                     if (Player.currentId == r.id) Player.stop()
                     store.delete(r.id)
                     family.plenty.connect.ConnectSync.soon(this)
