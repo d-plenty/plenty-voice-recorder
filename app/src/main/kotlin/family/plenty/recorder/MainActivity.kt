@@ -99,8 +99,8 @@ class MainActivity : RecBaseActivity() {
     }
 
     private val page get() = getProperBackgroundColor()
-    private val text get() = getProperTextColor()
-    private val muted get() = PlentyTheme.mix(text, page, 0.4f)
+    private val ink get() = getProperTextColor()
+    private val muted get() = PlentyTheme.mix(ink, page, 0.4f)
     private val card get() = PlentyUi.cardColor(this)
     private val accent get() = PlentyTheme.buttonColor(this)
     private val textAccent get() = PlentyTheme.textAccent(this)
@@ -236,7 +236,7 @@ class MainActivity : RecBaseActivity() {
             setText(start)
             if (!multi) setSingleLine() else minLines = 3
             this.hint = hint
-            setTextColor(text)
+            setTextColor(ink)
             setHintTextColor(muted)
         }
         val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(field) }
@@ -362,7 +362,7 @@ class MainActivity : RecBaseActivity() {
 
     private fun small(icon: Int, description: String, onClick: () -> Unit) = ImageView(this).apply {
         setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(text)
+        imageTintList = ColorStateList.valueOf(ink)
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = description
         background = ripple(card, 22)
