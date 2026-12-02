@@ -1,0 +1,375 @@
+package family.plenty.recorder
+
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.RippleDrawable
+import android.os.Bundle
+import android.text.format.DateUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.FileProvider
+import family.plenty.theme.PlentyTheme
+import family.plenty.ui.PlentyDialogs
+import family.plenty.ui.PlentyTopBar
+import family.plenty.ui.PlentyUi
+import family.plenty.ui.showPlenty
+import org.fossify.commons.activities.BaseSimpleActivity
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.setNavigationBarAppearance
+import org.fossify.commons.extensions.setStatusBarAppearance
+import org.fossify.commons.extensions.toast
+
+abstract class RecBaseActivity : BaseSimpleActivity() {
+    override fun getAppIconIDs() = arrayListOf(R.mipmap.ic_launcher)
+    override fun getAppLauncherName() = getString(R.string.app_launcher_name)
+    override fun getRepositoryName() = null
+}
+
+/**
+ * Your recordings: search, All or Starred, each with a play button and whether it's saved to your server; the player
+ * and the record button along the bottom.
+ */
+class MainActivity : RecBaseActivity() {
+    private val store by lazy { RecStore.get(this) }
+    private val prefs by lazy { RecPrefs(this) }
+    private lateinit var top: PlentyTopBar
+    private lateinit var list: LinearLayout
+    private lateinit var bottom: LinearLayout
+    private var query = ""
+    private val changed = { runOnUiThread { draw() } }
+    private var lastPlaying: String? = null
+    private val playerChanged = {
+        runOnUiThread {
+            val now = "${Player.currentId}|${Player.playing}"
+            if (now != lastPlaying) { lastPlaying = now; draw() } else drawPlayer()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        top = PlentyTopBar(this)
+        top.setTitle(getString(R.string.rec_recordings))
+        top.addAction(org.fossify.commons.R.drawable.ic_settings_cog_vector, getString(R.string.rec_settings)) {
+            startActivity(Intent(this, RecSettingsActivity::class.java))
+        }
+        top.enableSearch(getString(R.string.rec_search)) {
+            query = it
+            draw()
+        }
+        root.addView(top)
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(16)) }
+        root.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(bottom)
+        setContentView(root)
+        store.onChange(changed)
+        Player.onChange(playerChanged)
+        Recorder.onChange(playerChanged)
+        family.plenty.welcome.PlentyWelcome.maybeShow(this)
+    }
+
+    override fun onDestroy() {
+        store.removeListener(changed)
+        Player.removeListener(playerChanged)
+        Recorder.removeListener(playerChanged)
+        super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        top.colour()
+        window.setStatusBarAppearance(PlentyTheme.shownBarColor(this))
+        window.setNavigationBarAppearance(PlentyUi.cardColor(this))
+        (list.parent as View).setBackgroundColor(page)
+        draw()
+        RecSync.maybeSync(this)
+        family.plenty.connect.ConnectSync.schedule(this)
+    }
+
+    private val page get() = getProperBackgroundColor()
+    private val text get() = getProperTextColor()
+    private val muted get() = PlentyTheme.mix(text, page, 0.4f)
+    private val card get() = PlentyUi.cardColor(this)
+    private val accent get() = PlentyTheme.buttonColor(this)
+    private val textAccent get() = PlentyTheme.textAccent(this)
+    private val soft get() = PlentyTheme.mix(card, accent, if (PlentyTheme.isDark(this)) 0.28f else 0.2f)
+    private fun dp(v: Int) = PlentyUi.dp(this, v)
+
+    private fun ripple(color: Int, radius: Int) = RippleDrawable(
+        ColorStateList.valueOf(PlentyTheme.mix(color, if (PlentyTheme.luminance(color) > 0.5) 0xFF000000.toInt() else 0xFFFFFFFF.toInt(), 0.16f)),
+        PlentyUi.rounded(this, color, radius, stroke = if (PlentyTheme.isSimple(this) || PlentyTheme.highContrast(this)) muted else 0), null,
+    )
+
+    private fun draw() {
+        list.removeAllViews()
+        // All or Starred
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("all" to getString(R.string.rec_all), "starred" to getString(R.string.rec_starred)).forEach { (id, name) ->
+            val on = prefs.filter == id
+            chips.addView(TextView(this).apply {
+                text = name
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                val bg = if (on) accent else card
+                setTextColor(if (on) PlentyTheme.onColor(bg) else PlentyTheme.readableAccent(accent, bg, true))
+                background = ripple(bg, 20)
+                minHeight = dp(40)
+                setPadding(dp(16), 0, dp(16), 0)
+                isClickable = true
+                setOnClickListener { prefs.filter = id; draw() }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
+        }
+        list.addView(chips)
+        val all = store.all()
+        val shown = all.filter { (prefs.filter != "starred" || it.starred) && (query.isBlank() || it.name.contains(query, true) || it.note.contains(query, true)) }
+        if (shown.isEmpty()) {
+            list.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(24), dp(64), dp(24), dp(24))
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(R.drawable.rec_ic_mic)
+                    imageTintList = ColorStateList.valueOf(textAccent)
+                    background = PlentyUi.rounded(this@MainActivity, soft, 24)
+                    scaleType = ImageView.ScaleType.CENTER
+                }, LinearLayout.LayoutParams(dp(72), dp(72)))
+                addView(PlentyUi.text(this@MainActivity, getString(if (all.isEmpty()) R.string.rec_none else R.string.rec_none_match), 1.15f, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(16), 0, dp(6)) })
+                if (all.isEmpty()) addView(PlentyUi.text(this@MainActivity, getString(R.string.rec_none_hint), 0.9f, muted).apply { gravity = Gravity.CENTER })
+            })
+        }
+        shown.forEach { r -> list.addView(row(r), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }) }
+        val joined = family.plenty.connect.Connect.client(this).isJoined
+        if (all.isNotEmpty()) {
+            val saved = all.count { it.hash.isNotEmpty() && !it.dirty }
+            list.addView(PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, all.size, saved) else resources.getQuantityString(R.plurals.rec_count, all.size, all.size), 0.78f, muted).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(14), 0, 0)
+            })
+        }
+        lastKey = ""
+        drawPlayer()
+    }
+
+    private fun row(r: RecStore.Recording): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = ripple(card, 22)
+            setPadding(dp(12), dp(12), dp(14), dp(12))
+            isClickable = true
+            setOnClickListener { play(r) }
+            setOnLongClickListener { menu(r); true }
+        }
+        val current = Player.currentId == r.id
+        box.addView(ImageView(this).apply {
+            setImageResource(if (current && Player.playing) R.drawable.rec_ic_pause else R.drawable.rec_ic_play)
+            imageTintList = ColorStateList.valueOf(PlentyTheme.readableAccent(accent, soft, true))
+            background = PlentyUi.rounded(this@MainActivity, soft, 22)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(if (current && Player.playing) R.string.rec_pause_named else R.string.rec_play_named, r.name)
+            isClickable = true
+            setOnClickListener { play(r) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(8), 0) }
+        words.addView(PlentyUi.text(this, r.name, 1f, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        val whenText = DateUtils.getRelativeTimeSpanString(r.made, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
+        words.addView(PlentyUi.text(this, "$whenText · ${RecStore.duration(r.seconds)}", 0.82f, muted))
+        box.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (r.starred) box.addView(ImageView(this).apply {
+            setImageResource(R.drawable.rec_ic_star)
+            imageTintList = ColorStateList.valueOf(textAccent)
+            contentDescription = getString(R.string.rec_starred)
+        }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(8) })
+        if (family.plenty.connect.Connect.client(this).isJoined) {
+            val onServer = r.hash.isNotEmpty() && !r.dirty
+            box.addView(ImageView(this).apply {
+                setImageResource(if (onServer) R.drawable.rec_ic_cloud_done else R.drawable.rec_ic_cloud_wait)
+                imageTintList = ColorStateList.valueOf(if (onServer) textAccent else muted)
+                contentDescription = getString(when {
+                    onServer && store.fileOf(r) == null -> R.string.rec_on_server_only
+                    onServer -> R.string.rec_on_server
+                    r.size > RecSync.MAX_UPLOAD -> R.string.rec_too_big
+                    else -> R.string.rec_waiting
+                })
+            }, LinearLayout.LayoutParams(dp(20), dp(20)))
+        }
+        return box
+    }
+
+    private fun play(r: RecStore.Recording) {
+        Player.toggle(this, r) { problem -> toast(problem) }
+    }
+
+    private fun menu(r: RecStore.Recording) {
+        val options = listOf(
+            getString(R.string.rec_rename) to { rename(r) },
+            getString(if (r.starred) R.string.rec_unstar else R.string.rec_star) to { store.put(r.copy(starred = !r.starred)) },
+            getString(R.string.rec_add_note) to { note(r) },
+            getString(R.string.rec_share) to { share(r) },
+            getString(R.string.rec_delete) to {
+                PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_sure), getString(R.string.rec_delete), {
+                    if (Player.currentId == r.id) Player.stop()
+                    store.delete(r.id)
+                    family.plenty.connect.ConnectSync.soon(this)
+                }, getString(android.R.string.cancel))
+                Unit
+            },
+        )
+        AlertDialog.Builder(this).setTitle(r.name).setItems(options.map { it.first }.toTypedArray()) { _, i -> options[i].second() }.showPlenty(this)
+    }
+
+    private fun ask(title: String, start: String, hint: String, multi: Boolean = false, done: (String) -> Unit) {
+        val field = EditText(this).apply {
+            setText(start)
+            if (!multi) setSingleLine() else minLines = 3
+            this.hint = hint
+            setTextColor(text)
+            setHintTextColor(muted)
+        }
+        val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(field) }
+        AlertDialog.Builder(this).setTitle(title).setView(box)
+            .setPositiveButton(R.string.rec_save) { _, _ -> done(field.text.toString().trim()) }
+            .setNegativeButton(android.R.string.cancel, null).showPlenty(this)
+    }
+
+    private fun rename(r: RecStore.Recording) = ask(getString(R.string.rec_rename), r.name, getString(R.string.rec_name)) {
+        if (it.isNotEmpty()) store.put(r.copy(name = it.take(80)))
+    }
+
+    private fun note(r: RecStore.Recording) = ask(getString(R.string.rec_add_note), r.note, getString(R.string.rec_note_hint), multi = true) {
+        store.put(r.copy(note = it.take(2000)))
+    }
+
+    private fun share(r: RecStore.Recording) {
+        val f = store.fileOf(r)
+        if (f == null) {
+            toast(R.string.rec_play_first)
+            return
+        }
+        // a copy named after the recording, so the other app sees a sensible name
+        val shareDir = java.io.File(cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val safe = r.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60).ifBlank { "Recording" }
+        val copy = java.io.File(shareDir, "$safe.${r.ext}")
+        f.copyTo(copy, overwrite = true)
+        val uri = FileProvider.getUriForFile(this, "$packageName.provider", copy)
+        val send = Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, getString(R.string.rec_share)))
+    }
+
+    // ---------------------------------------------------------------- the player and the record button
+
+    private var seekView: SeekBar? = null
+    private var timeView: TextView? = null
+    private var lastKey = ""
+    private var dragging = false
+
+    private fun drawPlayer() {
+        val key = "${Player.currentId}|${Player.playing}|${Player.loading}|${Recorder.state}|${prefs.speed}"
+        if (key == lastKey && Player.currentId != null) {
+            // just the position: the bar isn't rebuilt (so it can be dragged)
+            if (!dragging) seekView?.apply { max = Player.length.coerceAtLeast(1); progress = Player.position }
+            timeView?.text = getString(R.string.rec_of, RecStore.duration(Player.position / 1000), RecStore.duration(Player.length / 1000))
+            return
+        }
+        lastKey = key
+        seekView = null
+        timeView = null
+        bottom.removeAllViews()
+        bottom.background = PlentyUi.rounded(this, card, 28, bottom = false)
+        bottom.elevation = dp(8).toFloat()
+        bottom.setPadding(dp(18), dp(14), dp(18), dp(14))
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bottom) { v, insets ->
+            val b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding(dp(18), dp(14), dp(18), dp(14) + b)
+            insets
+        }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val current = Player.currentId?.let { store.get(it) }
+        if (current != null) {
+            val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            info.addView(PlentyUi.text(this, current.name, 0.95f, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            if (Player.loading) {
+                info.addView(PlentyUi.text(this, getString(R.string.rec_fetching), 0.8f, muted))
+            } else {
+                val seek = SeekBar(this).apply {
+                    max = Player.length.coerceAtLeast(1)
+                    progress = Player.position
+                    progressTintList = ColorStateList.valueOf(accent)
+                    thumbTintList = ColorStateList.valueOf(accent)
+                    progressBackgroundTintList = ColorStateList.valueOf(soft)
+                    contentDescription = getString(R.string.rec_position)
+                    setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) Player.seekTo(p) }
+                        override fun onStartTrackingTouch(s: SeekBar?) { dragging = true }
+                        override fun onStopTrackingTouch(s: SeekBar?) { dragging = false }
+                    })
+                }
+                info.addView(seek, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                seekView = seek
+                timeView = PlentyUi.text(this, getString(R.string.rec_of, RecStore.duration(Player.position / 1000), RecStore.duration(Player.length / 1000)), 0.78f, muted)
+                info.addView(timeView)
+            }
+            row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(small(R.drawable.rec_ic_back10, getString(R.string.rec_back_10)) { Player.seekBy(-10_000) })
+            row.addView(small(if (Player.playing) R.drawable.rec_ic_pause else R.drawable.rec_ic_play, getString(if (Player.playing) R.string.rec_pause else R.string.rec_play)) { play(current) })
+            row.addView(TextView(this).apply {
+                text = speedText(prefs.speed)
+                textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(textAccent)
+                gravity = Gravity.CENTER
+                minWidth = dp(44)
+                minHeight = dp(44)
+                contentDescription = getString(R.string.rec_speed, speedText(prefs.speed))
+                isClickable = true
+                setOnClickListener {
+                    val speeds = listOf(1f, 1.25f, 1.5f, 2f, 0.75f)
+                    Player.setSpeed(this@MainActivity, speeds[(speeds.indexOf(prefs.speed) + 1) % speeds.size])
+                }
+            })
+        } else {
+            row.addView(PlentyUi.text(this, getString(if (Recorder.state != Recorder.State.IDLE) R.string.rec_recording_now else R.string.rec_tap_to_record), 0.9f, muted), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        // the record button
+        row.addView(ImageView(this).apply {
+            setImageResource(R.drawable.rec_ic_mic)
+            imageTintList = ColorStateList.valueOf(PlentyTheme.onColor(accent))
+            background = ripple(accent, 32)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(R.string.rec_record)
+            elevation = dp(3).toFloat()
+            isClickable = true
+            setOnClickListener {
+                if (Player.playing) Player.stop()
+                startActivity(Intent(this@MainActivity, RecordActivity::class.java))
+            }
+        }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { marginStart = dp(12) })
+        bottom.addView(row)
+    }
+
+    private fun small(icon: Int, description: String, onClick: () -> Unit) = ImageView(this).apply {
+        setImageResource(icon)
+        imageTintList = ColorStateList.valueOf(text)
+        scaleType = ImageView.ScaleType.CENTER
+        contentDescription = description
+        background = ripple(card, 22)
+        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        isClickable = true
+        setOnClickListener { onClick() }
+    }
+
+    private fun speedText(s: Float) = (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString()) + "×"
+}
