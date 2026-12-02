@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Voice Recorder themed (one-colour) icon. Written by plenty-fdroid/tools/make_icons.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="16.8" android:translateY="16.8" android:scaleX="0.62" android:scaleY="0.62">
+        <path android:pathData="M60,18h0a14,14 0 0 1 14,14v24a14,14 0 0 1 -14,14h-0a14,14 0 0 1 -14,-14v-24a14,14 0 0 1 14,-14z" android:strokeColor="#FFFFFFFF" android:strokeWidth="6" />
+        <path android:pathData="M36 58a24 24 0 0 0 48 0M60 82v14M48 98h24" android:strokeColor="#FFFFFFFF" android:strokeWidth="6" android:strokeLineCap="round" />
+        <path android:pathData="M22 52v16M98 52v16" android:fillColor="#FF000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="6" android:strokeLineCap="round" />
+    </group>
+</vector>
