@@ -50,7 +50,20 @@ class RecStore private constructor(context: Context) {
         save()
     }
 
+    /** The recycle bin's copies of deleted recordings' audio (kept 30 days with the bin's entry). */
+    val binDir = File(app.filesDir, "bin-audio").apply { mkdirs() }
+
+    /** Deleting: the recording goes to the recycle bin for 30 days first (its audio too). */
     fun delete(id: String) {
+        synchronized(this) { items[id] }?.takeIf { !it.deleted }?.let { r ->
+            try {
+                val f = fileOf(r)
+                val kept = f?.let { File(binDir, "${r.id}.${r.ext}").also { b -> if (!it.renameTo(b)) it.copyTo(b, overwrite = true) } }
+                family.plenty.bin.PlentyBin.put(app, BIN, r.name, duration(r.seconds),
+                    data(r).put("id", r.id).put("binFile", kept?.name ?: "").toString())
+            } catch (_: Exception) {
+            }
+        }
         synchronized(this) {
             val r = items[id] ?: return
             fileOf(r)?.delete()
@@ -164,7 +177,30 @@ class RecStore private constructor(context: Context) {
         if (notify) synchronized(listeners) { listeners.toList() }.forEach { it() }
     }
 
+    /** Puts a recording back from the recycle bin. */
+    fun restoreFromBin(data: JSONObject): Boolean {
+        val id = data.optString("id").ifEmpty { return false }
+        val kept = data.optString("binFile").takeIf { it.isNotEmpty() }?.let { File(binDir, it) }?.takeIf { it.exists() }
+        val ext = data.optString("ext", "m4a")
+        val name = "$id.$ext"
+        if (kept != null && !kept.renameTo(File(dir, name))) kept.copyTo(File(dir, name), overwrite = true).also { kept.delete() }
+        val hash = data.optString("file")
+        if (kept == null && hash.isEmpty()) return false
+        put(Recording(id = id, name = data.optString("name"), file = if (kept != null) name else "", ext = ext, seconds = data.optInt("seconds"),
+            made = data.optLong("made"), size = data.optLong("size"), starred = data.optBoolean("starred"), note = data.optString("note"), hash = hash))
+        return true
+    }
+
+    /** Audio whose recycle bin entry has gone (emptied, or after 30 days). */
+    fun tidyBin() {
+        val wanted = family.plenty.bin.PlentyBin.all(app).filter { it.kind == BIN }.mapNotNull {
+            try { JSONObject(it.data).optString("binFile") } catch (_: Exception) { null }
+        }.toSet()
+        binDir.listFiles()?.filter { it.name !in wanted }?.forEach { it.delete() }
+    }
+
     companion object {
+        const val BIN = "recording"
         @Volatile private var instance: RecStore? = null
         fun get(context: Context) = instance ?: synchronized(this) { instance ?: RecStore(context).also { instance = it } }
 

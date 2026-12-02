@@ -94,4 +94,5 @@
     <!-- Your data -->
     <string name="rec_not_backup">That isn\'t a Plenty Voice Recorder file.</string>
     <string name="rec_imported">Added %d recordings</string>
+    <string name="rec_delete_bin">It goes to the recycle bin for 30 days, and comes off your server.</string>
 </resources>
