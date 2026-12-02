@@ -71,8 +71,8 @@ class RecordActivity : RecBaseActivity() {
     }
 
     private val page get() = getProperBackgroundColor()
-    private val text get() = getProperTextColor()
-    private val muted get() = PlentyTheme.mix(text, page, 0.4f)
+    private val ink get() = getProperTextColor()
+    private val muted get() = PlentyTheme.mix(ink, page, 0.4f)
     private val card get() = PlentyUi.cardColor(this)
     private val accent get() = PlentyTheme.buttonColor(this)
     private val soft get() = PlentyTheme.mix(card, accent, if (PlentyTheme.isDark(this)) 0.28f else 0.2f)
@@ -105,12 +105,12 @@ class RecordActivity : RecBaseActivity() {
         box.addView(statusRow)
         time = TextView(this).apply {
             textSize = 54f
-            setTextColor(text)
+            setTextColor(ink)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setPadding(0, dp(12), 0, dp(12))
         }
         box.addView(time)
-        wave = WaveView(this, accent, PlentyTheme.mix(card, text, 0.18f))
+        wave = WaveView(this, accent, PlentyTheme.mix(card, ink, 0.18f))
         wave.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         box.addView(wave, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(90)))
         box.addView(PlentyUi.text(this, getString(if (prefs.quality == "high") R.string.rec_quality_high_chip else R.string.rec_quality_standard_chip), 0.8f, PlentyTheme.readableAccent(accent, soft, true), bold = true).apply {
@@ -123,7 +123,7 @@ class RecordActivity : RecBaseActivity() {
         name = EditText(this).apply {
             setText(RecStore.get(this@RecordActivity).nextName(getString(R.string.rec_recording_word)))
             setSingleLine()
-            setTextColor(text)
+            setTextColor(ink)
             background = PlentyUi.rounded(this@RecordActivity, card, 16)
             setPadding(dp(16), 0, dp(16), 0)
         }
