@@ -40,6 +40,8 @@ class RecStore private constructor(context: Context) {
         val rev: Long = 0,
         val dirty: Boolean = true,
         val deleted: Boolean = false,
+        /** Its details as the server last had them (JSON): what a change on two phones is merged against. */
+        val base: String = "",
     )
 
     init {
@@ -89,7 +91,7 @@ class RecStore private constructor(context: Context) {
             if (r.owner.isNotEmpty()) return null
             items.remove(id)
             if (r.deleted) return null
-            items[newId] = r.copy(id = newId, rev = 0, dirty = true, share = "private")
+            items[newId] = r.copy(id = newId, rev = 0, dirty = true, share = "private", base = "")
         }
         save()
         return newId
@@ -117,11 +119,33 @@ class RecStore private constructor(context: Context) {
         put(r.copy(share = if (local) "private" else share, local = local))
     }
 
-    fun markSent(id: String, rev: Long, hash: String) {
+    fun markSent(id: String, rev: Long, hash: String, sent: String = "") {
         synchronized(this) {
             val r = items[id] ?: return
-            if (r.deleted) items.remove(id) else items[id] = r.copy(rev = rev, dirty = false, hash = hash)
+            if (r.deleted) items.remove(id) else items[id] = r.copy(rev = rev, dirty = false, hash = hash, base = sent.ifEmpty { r.base })
         }
+        save(notify = false)
+    }
+
+    /**
+     * Another phone changed it too: [merged] is both changes together (see [RecMerge]), on top of the server's [rev]
+     * and details ([base]). Still to send.
+     */
+    fun merged(id: String, merged: JSONObject, rev: Long, base: String) {
+        synchronized(this) {
+            val r = items[id] ?: return
+            items[id] = r.copy(
+                name = cleanName(merged.optString("name")).ifEmpty { r.name }, starred = merged.optBoolean("starred"),
+                note = merged.optString("note").take(MAX_NOTE), hash = safeHash(merged.optString("file")).ifEmpty { r.hash },
+                rev = rev, base = base, dirty = true,
+            )
+        }
+        save()
+    }
+
+    /** Sent again on top of the server's [rev] (a delete that goes whatever the server has, or a new copy). */
+    fun markRev(id: String, rev: Long) {
+        synchronized(this) { items[id]?.let { items[id] = it.copy(rev = rev, dirty = true) } }
         save(notify = false)
     }
 
@@ -142,7 +166,8 @@ class RecStore private constructor(context: Context) {
             }
             if (data == null) return@synchronized
             if (here != null && here.dirty) {
-                items[id] = here.copy(rev = maxOf(rev, here.rev))
+                // changed here too, not sent yet: sending it finds the clash and merges the two (the base stays as
+                // the server had it before, so the merge can tell which side changed what)
                 return@synchronized
             }
             val hash = safeHash(data.optString("file"))
@@ -152,7 +177,7 @@ class RecStore private constructor(context: Context) {
                 id = id, name = cleanName(data.optString("name")).ifEmpty { "Recording" }, file = keepFile, ext = safeExt(data.optString("ext", "m4a")),
                 seconds = data.optInt("seconds"), made = data.optLong("made", System.currentTimeMillis()), size = data.optLong("size"),
                 starred = data.optBoolean("starred"), note = data.optString("note").take(MAX_NOTE), hash = hash, rev = rev, dirty = false,
-                owner = owner, share = share,
+                owner = owner, share = share, base = data.toString(),
             )
         }
         save()
@@ -172,7 +197,7 @@ class RecStore private constructor(context: Context) {
     fun forgetServer() {
         synchronized(this) {
             items.entries.removeAll { it.value.deleted || it.value.file.isEmpty() || it.value.owner.isNotEmpty() }
-            items.replaceAll { _, v -> v.copy(rev = 0, dirty = true, hash = "", share = "private") }
+            items.replaceAll { _, v -> v.copy(rev = 0, dirty = true, hash = "", share = "private", base = "") }
         }
         save(notify = false)
     }
@@ -185,7 +210,7 @@ class RecStore private constructor(context: Context) {
     fun toJson(meta: Boolean = true): JSONArray = JSONArray(synchronized(this) { items.values.filter { meta || !it.deleted }.toList() }.map { r ->
         data(r).put("id", r.id).put("localFile", r.file).also {
             it.put("share", r.share).put("local", r.local)
-            if (meta) it.put("rev", r.rev).put("dirty", r.dirty).put("deleted", r.deleted).put("hash", r.hash).put("owner", r.owner)
+            if (meta) it.put("rev", r.rev).put("dirty", r.dirty).put("deleted", r.deleted).put("hash", r.hash).put("owner", r.owner).put("base", r.base)
         }
     })
 
@@ -200,7 +225,7 @@ class RecStore private constructor(context: Context) {
                     seconds = o.optInt("seconds"), made = o.optLong("made"), size = o.optLong("size"), starred = o.optBoolean("starred"),
                     note = o.optString("note"), hash = o.optString("hash"), rev = o.optLong("rev"), dirty = o.optBoolean("dirty", true),
                     deleted = o.optBoolean("deleted"), share = o.optString("share", "private"), local = o.optBoolean("local"),
-                    owner = o.optString("owner"),
+                    owner = o.optString("owner"), base = o.optString("base"),
                 )
                 items[r.id] = r
             }

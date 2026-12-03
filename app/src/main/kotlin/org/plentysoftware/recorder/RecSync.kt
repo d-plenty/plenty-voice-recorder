@@ -9,6 +9,7 @@ import org.plentysoftware.connect.Connect
 import org.plentysoftware.connect.ConnectPull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -78,35 +79,43 @@ object RecSync {
                 if (problem == null) problem = IllegalStateException(context.getString(R.string.rec_too_big))
             }
         }
-        // 2. the records
+        // 2. the records. Not "last one wins": a clash with another phone's change (or a household member's, on
+        // one shared with edit) comes back with the server's copy, the two are merged detail by detail (RecMerge),
+        // and the merge goes up straight away.
         // ones kept on this phone only never go up (one that was up before is taken off the server)
-        store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty() || (it.local && it.rev > 0)) && !(it.local && it.rev == 0L) }.chunked(200).forEach { batch ->
-            val body = buildJsonObject {
-                put("lastWins", true)
-                put("changes", JsonArray(batch.map { r ->
-                    buildJsonObject {
-                        put("c", RECORDINGS)
-                        put("id", r.id)
-                        put("base", r.rev)
-                        if (r.owner.isEmpty()) put("share", r.share) // only the owner says who it's shared with
-                        put("deleted", r.deleted || r.local)
-                        if (!r.deleted && !r.local) put("data", Json.parseToJsonElement(RecStore.data(r).toString()))
+        repeat(2) { pass ->
+            store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty() || (it.local && it.rev > 0)) && !(it.local && it.rev == 0L) }.chunked(200).forEach { batch ->
+                val sent = batch.map { r -> RecStore.data(r).toString() }
+                val body = buildJsonObject {
+                    // the second pass sends what was merged: on top of the server's copy, so it goes
+                    put("lastWins", pass == 1)
+                    put("changes", JsonArray(batch.mapIndexed { i, r ->
+                        buildJsonObject {
+                            put("c", RECORDINGS)
+                            put("id", r.id)
+                            put("base", r.rev)
+                            if (r.owner.isEmpty()) put("share", r.share) // only the owner says who it's shared with
+                            put("deleted", r.deleted || r.local)
+                            if (!r.deleted && !r.local) put("data", Json.parseToJsonElement(sent[i]))
+                        }
+                    }))
+                }
+                val results = client.call("POST", "/api/v1/sync", body).jsonObject["results"]?.jsonArray ?: JsonArray(emptyList())
+                results.forEachIndexed { i, e ->
+                    val o = e.jsonObject
+                    val r = batch.getOrNull(i) ?: return@forEachIndexed
+                    val error = o["error"]?.jsonPrimitive?.contentOrNull
+                    when {
+                        o["ok"]?.jsonPrimitive?.booleanOrNull == true -> store.markSent(r.id, o["rev"]?.jsonPrimitive?.longOrNull ?: r.rev, r.hash, sent[i])
+                        o["conflict"]?.jsonPrimitive?.booleanOrNull == true -> clash(store, r, o["current"] as? JsonObject, sent[i])
+                        r.owner.isNotEmpty() -> {
+                            store.refused(r.id)
+                            ConnectPull(context, client, "recorder").reset()
+                        }
+                        // yours, but the server has that id as someone else's (you imported their export, or were
+                        // sent it nearby): it goes up again as a new recording of your own
+                        error == "taken" || error == "bad" -> store.rekey(r.id)
                     }
-                }))
-            }
-            val results = client.call("POST", "/api/v1/sync", body).jsonObject["results"]?.jsonArray ?: JsonArray(emptyList())
-            results.forEachIndexed { i, e ->
-                val o = e.jsonObject
-                val r = batch.getOrNull(i) ?: return@forEachIndexed
-                val error = o["error"]?.jsonPrimitive?.contentOrNull
-                if (o["ok"]?.jsonPrimitive?.booleanOrNull == true) store.markSent(r.id, o["rev"]?.jsonPrimitive?.longOrNull ?: r.rev, r.hash)
-                else if (r.owner.isNotEmpty()) {
-                    store.refused(r.id)
-                    ConnectPull(context, client, "recorder").reset()
-                } else if (error == "taken" || error == "bad") {
-                    // yours, but the server has that id as someone else's (you imported their export, or were sent it
-                    // nearby): it goes up again as a new recording of your own
-                    store.rekey(r.id)
                 }
             }
         }
@@ -125,6 +134,26 @@ object RecSync {
             }
         }
         problem?.let { throw it }
+    }
+
+    /** The server had a newer copy than this phone's change was made on: merge, or let a delete win. */
+    private fun clash(store: RecStore, r: RecStore.Recording, current: JsonObject?, sent: String) {
+        val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0
+        val goneThere = current == null || current["deleted"]?.jsonPrimitive?.booleanOrNull == true
+        when {
+            // deleted (or taken off the server) here: that goes, on top of whatever the server has
+            r.deleted || r.local -> store.markRev(r.id, rev)
+            // deleted on another phone while it was changed here: deleted it stays (the recycle bin there has it)
+            goneThere && current != null -> store.fromServer(r.id, rev, true, null)
+            // not on the server at all: sent again as new
+            goneThere -> store.markRev(r.id, 0)
+            else -> {
+                val theirs = current!!["data"] as? JsonObject ?: return
+                val base = try { r.base.takeIf { it.isNotEmpty() }?.let { Json.parseToJsonElement(it) as? JsonObject } } catch (_: Exception) { null }
+                val merged = RecMerge.merge(base, Json.parseToJsonElement(sent) as JsonObject, theirs)
+                store.merged(r.id, JSONObject(merged.toString()), rev, theirs.toString())
+            }
+        }
     }
 
     /**
