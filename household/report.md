@@ -76,16 +76,19 @@ Settings > About Recycle bin
 
 - Settings > About Recycle bin: opened a new screen or dialog
 
-- Settings > Privacy and security: opened another app (com.google.android.apps.nexuslauncher)
+![Settings > Privacy and security](shots/018-settings-privacy-and-security.png)  
+Settings > Privacy and security
 
-![Settings > Advanced](shots/018-settings-advanced.png)  
+- Settings > Privacy and security: opened a new screen or dialog
+
+![Settings > Advanced](shots/019-settings-advanced.png)  
 Settings > Advanced
 
 - Settings > Advanced: opened a new screen or dialog
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/019-settings-about.png)  
+![Settings > About](shots/020-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen or dialog
@@ -100,5 +103,5 @@ Settings > About
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.10.0 on port 8787, data in /tmp/household-Sj3xZ2
+Plenty Connect 0.10.0 on port 8787, data in /tmp/household-kjQEAJ
 ```
