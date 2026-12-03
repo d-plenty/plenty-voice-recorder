@@ -1,9 +1,9 @@
 # household: cancelled
 
-- commit: 537eaa22e8203cdeeb54ddb92f4b6a3034810d8b
+- commit: c9624b0fb2e078d7b4ad883a4284bdd27f5a72f8
 - ref: main
-- run: https://github.com/d-plenty/plenty-voice-recorder/actions/runs/47105714687
-- time: 2026-12-03T12:32:45Z
+- run: https://github.com/d-plenty/plenty-voice-recorder/actions/runs/47106667378
+- time: 2026-12-03T12:35:57Z
 
 ## Errors
 ```
@@ -117,7 +117,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-a
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796300849341.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796301203137.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/build/reports/problems/problems-report.html
 
@@ -127,7 +127,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 23s
+BUILD SUCCESSFUL in 2m 9s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 ```
