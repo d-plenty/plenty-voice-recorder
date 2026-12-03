@@ -1,4 +1,4 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.content.Context
 import org.json.JSONArray
@@ -66,7 +66,7 @@ class RecStore private constructor(context: Context) {
             try {
                 val f = fileOf(r)
                 val kept = f?.let { File(binDir, "${r.id}.${r.ext}").also { b -> if (!it.renameTo(b)) it.copyTo(b, overwrite = true) } }
-                family.plenty.bin.PlentyBin.put(app, BIN, r.name, duration(r.seconds),
+                org.plentysoftware.bin.PlentyBin.put(app, BIN, r.name, duration(r.seconds),
                     data(r).put("id", r.id).put("binFile", kept?.name ?: "").toString())
             } catch (_: Exception) {
             }
@@ -216,7 +216,7 @@ class RecStore private constructor(context: Context) {
 
     /** Audio whose recycle bin entry has gone (emptied, or after 30 days). */
     fun tidyBin() {
-        val wanted = family.plenty.bin.PlentyBin.all(app).filter { it.kind == BIN }.mapNotNull {
+        val wanted = org.plentysoftware.bin.PlentyBin.all(app).filter { it.kind == BIN }.mapNotNull {
             try { JSONObject(it.data).optString("binFile") } catch (_: Exception) { null }
         }.toSet()
         binDir.listFiles()?.filter { it.name !in wanted }?.forEach { it.delete() }

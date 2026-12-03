@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Plenty Voice Recorder</string>
     <string name="app_launcher_name">Plenty Voice Recorder</string>
+    <string name="app_home_name">Voice Recorder</string>
 
     <!-- Recordings -->
     <string name="rec_recordings">Recordings</string>

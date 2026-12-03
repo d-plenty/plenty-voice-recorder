@@ -1,4 +1,4 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -17,10 +17,10 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import family.plenty.theme.PlentyTheme
-import family.plenty.ui.PlentyDialogs
-import family.plenty.ui.PlentyTopBar
-import family.plenty.ui.PlentyUi
+import org.plentysoftware.theme.PlentyTheme
+import org.plentysoftware.ui.PlentyDialogs
+import org.plentysoftware.ui.PlentyTopBar
+import org.plentysoftware.ui.PlentyUi
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.setNavigationBarAppearance
@@ -186,7 +186,7 @@ class RecordActivity : RecBaseActivity() {
             name = name.text.toString().trim().ifEmpty { store.nextName(getString(R.string.rec_recording_word)) }.take(80),
             file = f.name, seconds = len, made = System.currentTimeMillis(), size = f.length(),
         ))
-        family.plenty.connect.ConnectSync.soon(this)
+        org.plentysoftware.connect.ConnectSync.soon(this)
         toast(R.string.rec_saved)
         finish()
     }

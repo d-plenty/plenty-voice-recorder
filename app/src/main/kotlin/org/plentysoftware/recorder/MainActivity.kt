@@ -1,4 +1,4 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -18,11 +18,11 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
-import family.plenty.theme.PlentyTheme
-import family.plenty.ui.PlentyDialogs
-import family.plenty.ui.PlentyTopBar
-import family.plenty.ui.PlentyUi
-import family.plenty.ui.showPlenty
+import org.plentysoftware.theme.PlentyTheme
+import org.plentysoftware.ui.PlentyDialogs
+import org.plentysoftware.ui.PlentyTopBar
+import org.plentysoftware.ui.PlentyUi
+import org.plentysoftware.ui.showPlenty
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperTextColor
@@ -77,7 +77,7 @@ class MainActivity : RecBaseActivity() {
         store.onChange(changed)
         Player.onChange(playerChanged)
         Recorder.onChange(playerChanged)
-        family.plenty.welcome.PlentyWelcome.maybeShow(this)
+        org.plentysoftware.welcome.PlentyWelcome.maybeShow(this)
     }
 
     override fun onDestroy() {
@@ -95,7 +95,7 @@ class MainActivity : RecBaseActivity() {
         (list.parent as View).setBackgroundColor(page)
         draw()
         RecSync.maybeSync(this)
-        family.plenty.connect.ConnectSync.schedule(this)
+        org.plentysoftware.connect.ConnectSync.schedule(this)
     }
 
     private val page get() = getProperBackgroundColor()
@@ -151,7 +151,7 @@ class MainActivity : RecBaseActivity() {
             })
         }
         shown.forEach { r -> list.addView(row(r), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }) }
-        val joined = family.plenty.connect.Connect.client(this).isJoined
+        val joined = org.plentysoftware.connect.Connect.client(this).isJoined
         if (all.isNotEmpty()) {
             val saved = all.count { it.hash.isNotEmpty() && !it.dirty }
             list.addView(PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, all.size, saved) else resources.getQuantityString(R.plurals.rec_count, all.size, all.size), 0.78f, muted).apply {
@@ -161,7 +161,7 @@ class MainActivity : RecBaseActivity() {
         }
         lastKey = ""
         drawPlayer()
-        family.plenty.bin.PlentyBin.tellIfPending(this)
+        org.plentysoftware.bin.PlentyBin.tellIfPending(this)
     }
 
     private fun row(r: RecStore.Recording): View {
@@ -194,7 +194,7 @@ class MainActivity : RecBaseActivity() {
             imageTintList = ColorStateList.valueOf(textAccent)
             contentDescription = getString(R.string.rec_starred)
         }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(8) })
-        if (family.plenty.connect.Connect.client(this).isJoined) {
+        if (org.plentysoftware.connect.Connect.client(this).isJoined) {
             val onServer = r.hash.isNotEmpty() && !r.dirty
             box.addView(ImageView(this).apply {
                 setImageResource(if (onServer) R.drawable.rec_ic_cloud_done else R.drawable.rec_ic_cloud_wait)
@@ -216,7 +216,7 @@ class MainActivity : RecBaseActivity() {
 
     private fun menu(r: RecStore.Recording) {
         val mine = r.owner.isEmpty()
-        val edit = mine || family.plenty.share.Sharing.canEdit(r.share, r.owner, family.plenty.connect.Connect.client(this).personId)
+        val edit = mine || org.plentysoftware.share.Sharing.canEdit(r.share, r.owner, org.plentysoftware.connect.Connect.client(this).personId)
         val options = listOfNotNull(
             if (edit) getString(R.string.rec_rename) to { rename(r) } else null,
             if (edit) getString(if (r.starred) R.string.rec_unstar else R.string.rec_star) to { store.put(r.copy(starred = !r.starred)) } else null,
@@ -227,7 +227,7 @@ class MainActivity : RecBaseActivity() {
                 PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_bin), getString(R.string.rec_delete), {
                     if (Player.currentId == r.id) Player.stop()
                     store.delete(r.id)
-                    family.plenty.connect.ConnectSync.soon(this)
+                    org.plentysoftware.connect.ConnectSync.soon(this)
                 }, getString(android.R.string.cancel))
                 Unit
             },
@@ -238,22 +238,22 @@ class MainActivity : RecBaseActivity() {
     /** Where a recording of yours is kept, and who it's shared with (each can edit or only view). */
     private fun where(r: RecStore.Recording) {
         val place = when {
-            r.local -> family.plenty.share.ShareSheet.Place.DEVICE
-            family.plenty.share.Sharing.isShared(r.share) -> family.plenty.share.ShareSheet.Place.FAMILY
-            else -> family.plenty.share.ShareSheet.Place.ACCOUNT
+            r.local -> org.plentysoftware.share.ShareSheet.Place.DEVICE
+            org.plentysoftware.share.Sharing.isShared(r.share) -> org.plentysoftware.share.ShareSheet.Place.FAMILY
+            else -> org.plentysoftware.share.ShareSheet.Place.ACCOUNT
         }
-        family.plenty.share.ShareSheet.show(this, r.name, r.share, place) { share, p ->
-            store.setPlace(r.id, share, p == family.plenty.share.ShareSheet.Place.DEVICE)
-            family.plenty.connect.ConnectSync.soon(this)
+        org.plentysoftware.share.ShareSheet.show(this, r.name, r.share, place) { share, p ->
+            store.setPlace(r.id, share, p == org.plentysoftware.share.ShareSheet.Place.DEVICE)
+            org.plentysoftware.connect.ConnectSync.soon(this)
         }
     }
 
     /** Under a recording: whose it is (shared with you), or that you've shared it, or that it's on this phone only. */
     private fun whose(r: RecStore.Recording): String? = when {
         r.owner.isNotEmpty() -> getString(R.string.rec_theirs, if (r.owner == "household") getString(R.string.rec_household)
-            else family.plenty.connect.Connect.client(this).people.toMap()[r.owner] ?: getString(R.string.rec_someone))
+            else org.plentysoftware.connect.Connect.client(this).people.toMap()[r.owner] ?: getString(R.string.rec_someone))
         r.local -> getString(R.string.rec_phone_only)
-        family.plenty.share.Sharing.isShared(r.share) -> getString(R.string.rec_shared)
+        org.plentysoftware.share.Sharing.isShared(r.share) -> getString(R.string.rec_shared)
         else -> null
     }
 

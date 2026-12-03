@@ -1,15 +1,15 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import family.plenty.settings.ConnectPage
-import family.plenty.settings.PlentySettingsScreen
-import family.plenty.settings.SettingsPage
-import family.plenty.settings.SettingsRow
-import family.plenty.settings.SettingsSection
-import family.plenty.settings.SharedPages
+import org.plentysoftware.settings.ConnectPage
+import org.plentysoftware.settings.PlentySettingsScreen
+import org.plentysoftware.settings.SettingsPage
+import org.plentysoftware.settings.SettingsRow
+import org.plentysoftware.settings.SettingsSection
+import org.plentysoftware.settings.SharedPages
 import org.fossify.commons.extensions.toast
 
 /** Plenty Voice Recorder's settings: recording first, then the pages every Plenty app has. */
@@ -118,6 +118,6 @@ class RecSettingsActivity : RecBaseActivity() {
     companion object {
         const val RECORDING = "recording"
         const val ABOUT = "about"
-        private const val REPO = "https://github.com/d-plenty/plenty-voice-recorder"
+        private const val REPO = "https://github.com/plentysoftware/plenty-voice-recorder"
     }
 }

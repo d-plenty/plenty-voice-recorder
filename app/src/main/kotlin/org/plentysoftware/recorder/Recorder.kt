@@ -1,4 +1,4 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

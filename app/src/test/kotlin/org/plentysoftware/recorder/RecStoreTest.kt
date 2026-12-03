@@ -1,4 +1,4 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

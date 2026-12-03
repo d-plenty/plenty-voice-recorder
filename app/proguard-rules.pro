@@ -1,1 +1,1 @@
--keep class family.plenty.recorder.** { *; }
+-keep class org.plentysoftware.recorder.** { *; }

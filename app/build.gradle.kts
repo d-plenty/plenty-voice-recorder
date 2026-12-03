@@ -14,7 +14,7 @@ base {
 }
 
 android {
-    namespace = "family.plenty.recorder"
+    namespace = "org.plentysoftware.recorder"
     compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
 
     defaultConfig {

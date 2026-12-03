@@ -1,14 +1,14 @@
-package family.plenty.recorder
+package org.plentysoftware.recorder
 
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
-import family.plenty.connect.Connect
-import family.plenty.connect.ConnectPull
-import family.plenty.share.PlentyDataSource
-import family.plenty.share.PlentyExport
+import org.plentysoftware.connect.Connect
+import org.plentysoftware.connect.ConnectPull
+import org.plentysoftware.share.PlentyDataSource
+import org.plentysoftware.share.PlentyExport
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.booleanOrNull
@@ -306,12 +306,12 @@ object RecData : PlentyDataSource {
 class RecApp : org.fossify.commons.FossifyApp() {
     override fun onCreate() {
         super.onCreate()
-        family.plenty.share.PlentyData.app = RecData
+        org.plentysoftware.share.PlentyData.app = RecData
         // the recycle bin puts deleted recordings back, with their audio
-        family.plenty.bin.PlentyBin.restorers[RecStore.BIN] = { c, e -> RecStore.get(c).restoreFromBin(org.json.JSONObject(e.data)) }
+        org.plentysoftware.bin.PlentyBin.restorers[RecStore.BIN] = { c, e -> RecStore.get(c).restoreFromBin(org.json.JSONObject(e.data)) }
         org.fossify.commons.helpers.ensureBackgroundThread { RecStore.get(this).tidyBin() }
-        family.plenty.connect.ConnectSync.register(this) { c, force, done -> RecSync.maybeSync(c, force, done) }
-        family.plenty.connect.Connect.onLeft = { c -> RecSync.forget(c) }
-        family.plenty.welcome.PlentyWelcome.connectKinds = listOf(RecSync.RECORDINGS to getString(R.string.rec_sync_kind))
+        org.plentysoftware.connect.ConnectSync.register(this) { c, force, done -> RecSync.maybeSync(c, force, done) }
+        org.plentysoftware.connect.Connect.onLeft = { c -> RecSync.forget(c) }
+        org.plentysoftware.welcome.PlentyWelcome.connectKinds = listOf(RecSync.RECORDINGS to getString(R.string.rec_sync_kind))
     }
 }
