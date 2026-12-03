@@ -34,8 +34,9 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Your recordings on Plenty Connect: each one's audio goes up as a file, then its name and details. Recordings from
- * your other phones show here too, and their audio comes down the first time you play one. Yours only: nobody
- * else in the household sees them.
+ * your other phones show here too, and their audio comes down the first time you play one. Each is private to you
+ * unless you share it (with the household or some people, each able to edit or only view); ones shared with you
+ * show here too. Ones kept on this phone only never go up.
  */
 object RecSync {
     const val RECORDINGS = "recordings"
@@ -70,14 +71,15 @@ object RecSync {
         val client = Connect.client(context)
         val store = RecStore.get(context)
         // 1. audio first, so each record can name its file
-        store.allRaw().filter { it.dirty && !it.deleted && it.hash.isEmpty() }.forEach { r ->
+        store.allRaw().filter { it.dirty && !it.deleted && !it.local && it.hash.isEmpty() }.forEach { r ->
             val f = store.fileOf(r) ?: return@forEach
             if (f.length() > MAX_UPLOAD) return@forEach
             val answer = client.upload("/api/v1/files", f.readBytes(), "audio/mp4").jsonObject
             answer["hash"]?.jsonPrimitive?.contentOrNull?.let { store.setHash(r.id, it) }
         }
         // 2. the records
-        store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty()) }.chunked(200).forEach { batch ->
+        // ones kept on this phone only never go up (one that was up before is taken off the server)
+        store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty() || (it.local && it.rev > 0)) && !(it.local && it.rev == 0L) }.chunked(200).forEach { batch ->
             val body = buildJsonObject {
                 put("lastWins", true)
                 put("changes", JsonArray(batch.map { r ->
@@ -85,9 +87,9 @@ object RecSync {
                         put("c", RECORDINGS)
                         put("id", r.id)
                         put("base", r.rev)
-                        put("share", "private")
-                        put("deleted", r.deleted)
-                        if (!r.deleted) put("data", Json.parseToJsonElement(RecStore.data(r).toString()))
+                        if (r.owner.isEmpty()) put("share", r.share) // only the owner says who it's shared with
+                        put("deleted", r.deleted || r.local)
+                        if (!r.deleted && !r.local) put("data", Json.parseToJsonElement(RecStore.data(r).toString()))
                     }
                 }))
             }
@@ -96,13 +98,24 @@ object RecSync {
                 val o = e.jsonObject
                 val r = batch.getOrNull(i) ?: return@forEachIndexed
                 if (o["ok"]?.jsonPrimitive?.booleanOrNull == true) store.markSent(r.id, o["rev"]?.jsonPrimitive?.longOrNull ?: r.rev, r.hash)
+                else if (r.owner.isNotEmpty()) {
+                    store.refused(r.id)
+                    ConnectPull(context, client, "recorder").reset()
+                }
             }
         }
-        // 3. from your other phones
+        // 3. from your other phones, and the household's shared with you
         val me = client.personId
+        // 0.1 skipped everyone else's: from the start once, so ones already shared with you come too
+        val flags = context.getSharedPreferences("plenty_recorder_sync", Context.MODE_PRIVATE)
+        if (!flags.getBoolean("pulled_v02", false)) {
+            ConnectPull(context, client, "recorder").reset()
+            flags.edit().putBoolean("pulled_v02", true).apply()
+        }
         ConnectPull(context, client, "recorder").pull(listOf(RECORDINGS)) { changes ->
-            changes.filter { me == null || it.owner == me }.forEach { ch ->
-                store.fromServer(ch.id, ch.rev, ch.deleted, ch.data?.let { JSONObject(it.toString()) })
+            changes.forEach { ch ->
+                val owner = if (me == null || ch.owner == me) "" else ch.owner
+                store.fromServer(ch.id, ch.rev, ch.deleted, ch.data?.let { JSONObject(it.toString()) }, owner, ch.share)
             }
         }
     }

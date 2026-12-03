@@ -187,7 +187,7 @@ class MainActivity : RecBaseActivity() {
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(8), 0) }
         words.addView(PlentyUi.text(this, r.name, 1f, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
         val whenText = DateUtils.getRelativeTimeSpanString(r.made, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
-        words.addView(PlentyUi.text(this, "$whenText · ${RecStore.duration(r.seconds)}", 0.82f, muted))
+        words.addView(PlentyUi.text(this, listOfNotNull(whenText, RecStore.duration(r.seconds), whose(r)).joinToString(" · "), 0.82f, muted))
         box.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (r.starred) box.addView(ImageView(this).apply {
             setImageResource(R.drawable.rec_ic_star)
@@ -215,12 +215,15 @@ class MainActivity : RecBaseActivity() {
     }
 
     private fun menu(r: RecStore.Recording) {
-        val options = listOf(
-            getString(R.string.rec_rename) to { rename(r) },
-            getString(if (r.starred) R.string.rec_unstar else R.string.rec_star) to { store.put(r.copy(starred = !r.starred)) },
-            getString(R.string.rec_add_note) to { note(r) },
+        val mine = r.owner.isEmpty()
+        val edit = mine || family.plenty.share.Sharing.canEdit(r.share, r.owner, family.plenty.connect.Connect.client(this).personId)
+        val options = listOfNotNull(
+            if (edit) getString(R.string.rec_rename) to { rename(r) } else null,
+            if (edit) getString(if (r.starred) R.string.rec_unstar else R.string.rec_star) to { store.put(r.copy(starred = !r.starred)) } else null,
+            if (edit) getString(R.string.rec_add_note) to { note(r) } else null,
             getString(R.string.rec_share) to { share(r) },
-            getString(R.string.rec_delete) to {
+            if (mine) getString(R.string.rec_where_kept) to { where(r) } else null,
+            if (!mine) null else getString(R.string.rec_delete) to {
                 PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_bin), getString(R.string.rec_delete), {
                     if (Player.currentId == r.id) Player.stop()
                     store.delete(r.id)
@@ -230,6 +233,28 @@ class MainActivity : RecBaseActivity() {
             },
         )
         AlertDialog.Builder(this).setTitle(r.name).setItems(options.map { it.first }.toTypedArray()) { _, i -> options[i].second() }.showPlenty(this)
+    }
+
+    /** Where a recording of yours is kept, and who it's shared with (each can edit or only view). */
+    private fun where(r: RecStore.Recording) {
+        val place = when {
+            r.local -> family.plenty.share.ShareSheet.Place.DEVICE
+            family.plenty.share.Sharing.isShared(r.share) -> family.plenty.share.ShareSheet.Place.FAMILY
+            else -> family.plenty.share.ShareSheet.Place.ACCOUNT
+        }
+        family.plenty.share.ShareSheet.show(this, r.name, r.share, place) { share, p ->
+            store.setPlace(r.id, share, p == family.plenty.share.ShareSheet.Place.DEVICE)
+            family.plenty.connect.ConnectSync.soon(this)
+        }
+    }
+
+    /** Under a recording: whose it is (shared with you), or that you've shared it, or that it's on this phone only. */
+    private fun whose(r: RecStore.Recording): String? = when {
+        r.owner.isNotEmpty() -> getString(R.string.rec_theirs, if (r.owner == "household") getString(R.string.rec_household)
+            else family.plenty.connect.Connect.client(this).people.toMap()[r.owner] ?: getString(R.string.rec_someone))
+        r.local -> getString(R.string.rec_phone_only)
+        family.plenty.share.Sharing.isShared(r.share) -> getString(R.string.rec_shared)
+        else -> null
     }
 
     private fun ask(title: String, start: String, hint: String, multi: Boolean = false, done: (String) -> Unit) {
