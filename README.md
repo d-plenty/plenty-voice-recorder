@@ -44,7 +44,7 @@ Plenty Voice Recorder records voice notes, meetings and ideas in good quality, k
 - **Play back**: Skip back and forward, and change the speed.
 - **Quality**: Standard or high quality, in .m4a files any player opens.
 - **Share**: Send a recording to another app, or by QR code to a phone nearby.
-- **Plenty Connect**: Every recording saved to your household server.
+- **Plenty Connect**: Every recording saved to your household server, shared with the household or just some people if you like, or kept on this phone only.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
 - **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
@@ -76,6 +76,10 @@ git clone --recurse-submodules https://github.com/d-plenty/plenty-voice-recorder
 cd plenty-voice-recorder
 ./gradlew :app:assembleFossDebug
 ```
+
+## Credits
+
+Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
 
 ## Privacy
 
