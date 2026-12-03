@@ -322,6 +322,8 @@ class MainActivity : RecBaseActivity() {
             v.setPadding(dp(18), dp(14), dp(18), dp(14) + b)
             insets
         }
+        // drawn again on every change: ask for the navigation bar's height again, or the player slips under it
+        androidx.core.view.ViewCompat.requestApplyInsets(bottom)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val current = Player.currentId?.let { store.get(it) }
         if (current != null) {
