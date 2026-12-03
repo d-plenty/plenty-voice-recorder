@@ -2,17 +2,14 @@
 
 - commit: 504fb1a06c9f02a1c3f8fc87f73d88a1e1596308
 - ref: main
-- run: https://github.com/d-plenty/plenty-voice-recorder/actions/runs/47086649299
-- time: 2026-12-03T10:41:35Z
+- run: https://github.com/d-plenty/plenty-voice-recorder/actions/runs/47089764840
+- time: 2026-12-03T10:58:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/String.kt:123:37 'enum entry WEBP: Bitmap.CompressFormat' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/String.kt:336:55 Redundant call of conversion method.
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/TabLayout.kt:8:5 'fun setOnTabSelectedListener(p0: TabLayout.OnTabSelectedListener?): Unit' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/View.kt:55:29 'static field FLAG_IGNORE_GLOBAL_SETTING: Int' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/View.kt:68:19 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/extensions/View.kt:70:19 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
@@ -103,7 +100,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-a
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796293834835.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796294952626.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/build/reports/problems/problems-report.html
 
@@ -125,7 +122,10 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 - Settings > Accessibility: opened a new screen or dialog
 - Settings > Language and region: opened a new screen or dialog
 - Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Sync now: opened a new screen or dialog
+- Settings > Your data: opened a new screen or dialog
+- Settings > Recycle bin: opened a new screen or dialog
+- Settings > About Recycle bin: opened a new screen or dialog
+- Settings > Privacy and security: opened a new screen or dialog
 - Settings > Advanced: opened a new screen or dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen or dialog
