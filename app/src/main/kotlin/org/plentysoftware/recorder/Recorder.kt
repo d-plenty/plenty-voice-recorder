@@ -57,6 +57,9 @@ object Recorder {
     private var before = 0L
     private var lastRoomCheck = 0L
     private var app: Context? = null
+
+    /** You carried on during a "call" (some apps leave the phone in call mode): don't pause again until it ends. */
+    private var callIgnored = false
     private var recordingCallback: Any? = null
 
     /** Loudness of the last half minute or so, 0..1, newest last, for the waveform. */
@@ -95,7 +98,8 @@ object Recorder {
         file = null
         name = null
         context.stopService(Intent(context, RecordService::class.java))
-        return if (ok) f else { f?.delete(); null }
+        // Android can say no to stopping after it stopped by itself (the size limit): keep the file if it plays
+        return if (ok || (f != null && f.length() > 0 && (RecStore.durationOf(f) ?: 0) > 0)) f else { f?.delete(); null }
     }
 
     /**
@@ -148,7 +152,10 @@ object Recorder {
             // never past what the phone can hold (or the 4 GB an .m4a can): it stops and saves first
             r.setMaxFileSize((dir.usableSpace - ROOM_TO_KEEP).coerceIn(ROOM_TO_KEEP, 3_900_000_000L))
             r.setOnInfoListener { _, what, _ ->
-                if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED) handler.post { stopBySelf(Problem.FULL) }
+                // stop and save just before the limit (after it, Android has already stopped writing)
+                if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_APPROACHING || what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED) {
+                    handler.post { stopBySelf(Problem.FULL) }
+                }
             }
             r.setOnErrorListener { _, _, _ -> handler.post { stopBySelf(Problem.FAILED) } }
             r.prepare()
@@ -158,6 +165,7 @@ object Recorder {
             before = 0
             startedAt = SystemClock.elapsedRealtime()
             pausedFor = null
+            callIgnored = false
             levels.clear()
             state = State.RECORDING
             watchMicrophone(context)
@@ -189,6 +197,7 @@ object Recorder {
 
     internal fun resumeNow() {
         if (state != State.PAUSED) return
+        if (inCall()) callIgnored = true // you chose to carry on in a call
         try {
             recorder?.resume()
             startedAt = SystemClock.elapsedRealtime()
@@ -249,7 +258,9 @@ object Recorder {
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastRoomCheck > 2000) {
                     lastRoomCheck = now
-                    if (inCall()) {
+                    val call = inCall()
+                    if (!call) callIgnored = false
+                    if (call && !callIgnored) {
                         pauseNow(Why.CALL)
                         return
                     }

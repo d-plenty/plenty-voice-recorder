@@ -15,6 +15,28 @@ jobs:
   screens:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # The same check on a normal phone, then with the largest text, a small phone, a tablet and the phone turned
+    # sideways. Each goes to its own folder on ci-results (screens, screens-large-text, screens-small-phone...).
+    # Dark mode in each run is true black (the apps' default in dark mode).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: normal
+            folder: screens
+            setup: 'true'
+          - variant: large-text
+            folder: screens-large-text
+            setup: 'adb shell settings put system font_scale 2.0'
+          - variant: small-phone
+            folder: screens-small-phone
+            setup: 'adb shell wm size 720x1280 && adb shell wm density 320'
+          - variant: tablet
+            folder: screens-tablet
+            setup: 'adb shell wm size 1600x2560 && adb shell wm density 320'
+          - variant: sideways
+            folder: screens-sideways
+            setup: 'adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,11 +65,14 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: python3 plenty-apps/tools/screens.py screens.apk out 2>&1 | tee -a build.log
+          script: |
+            ${{ matrix.setup }}
+            sleep 3
+            python3 plenty-apps/tools/screens.py screens.apk out 2>&1 | tee -a build.log
       - name: Save the screenshots and report
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           [ -f out/report.md ] && cp out/report.md report.md
-          bash plenty-apps/tools/publish_ci_result.sh screens "${{ job.status }}" build.log report.md out/shots
+          bash plenty-apps/tools/publish_ci_result.sh ${{ matrix.folder }} "${{ job.status }}" build.log report.md out/shots

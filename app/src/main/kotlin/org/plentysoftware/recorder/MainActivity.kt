@@ -44,7 +44,9 @@ class MainActivity : RecBaseActivity() {
     private val store by lazy { RecStore.get(this) }
     private val prefs by lazy { RecPrefs(this) }
     private lateinit var top: PlentyTopBar
-    private lateinit var list: LinearLayout
+    private lateinit var list: androidx.recyclerview.widget.RecyclerView
+    /** What the list shows, top to bottom: each built only when it's on screen (thousands of recordings stay quick). */
+    private var items: List<() -> View> = emptyList()
     private lateinit var bottom: LinearLayout
     private var query = ""
     private val changed = { runOnUiThread { draw() } }
@@ -69,8 +71,14 @@ class MainActivity : RecBaseActivity() {
             draw()
         }
         root.addView(top)
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(16)) }
-        root.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        list = androidx.recyclerview.widget.RecyclerView(this).apply {
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
+            setPadding(dp(16), dp(2), dp(16), dp(16))
+            clipToPadding = false
+            itemAnimator = null
+            adapter = Rows()
+        }
+        root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(bottom)
         setContentView(root)
@@ -92,7 +100,7 @@ class MainActivity : RecBaseActivity() {
         top.colour()
         window.setStatusBarAppearance(PlentyTheme.shownBarColor(this))
         window.setNavigationBarAppearance(PlentyUi.cardColor(this))
-        (list.parent as View).setBackgroundColor(page)
+        list.setBackgroundColor(page)
         draw()
         RecSync.maybeSync(this)
         org.plentysoftware.connect.ConnectSync.schedule(this)
@@ -112,8 +120,22 @@ class MainActivity : RecBaseActivity() {
         PlentyUi.rounded(this, color, radius, stroke = if (PlentyTheme.isSimple(this) || PlentyTheme.highContrast(this)) muted else 0), null,
     )
 
+    private class Holder(val box: android.widget.FrameLayout) : androidx.recyclerview.widget.RecyclerView.ViewHolder(box)
+
+    private inner class Rows : androidx.recyclerview.widget.RecyclerView.Adapter<Holder>() {
+        override fun getItemCount() = items.size
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(android.widget.FrameLayout(this@MainActivity).apply {
+            layoutParams = androidx.recyclerview.widget.RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setPadding(0, dp(10), 0, 0)
+        })
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            holder.box.removeAllViews()
+            holder.box.addView(items[position](), android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
     private fun draw() {
-        list.removeAllViews()
+        val shownItems = ArrayList<() -> View>()
         // All or Starred
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("all" to getString(R.string.rec_all), "starred" to getString(R.string.rec_starred)).forEach { (id, name) ->
@@ -132,11 +154,11 @@ class MainActivity : RecBaseActivity() {
                 setOnClickListener { prefs.filter = id; draw() }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
         }
-        list.addView(chips)
+        shownItems.add { chips.detached() }
         val all = store.all()
         val shown = all.filter { (prefs.filter != "starred" || it.starred) && (query.isBlank() || it.name.contains(query, true) || it.note.contains(query, true)) }
         if (shown.isEmpty()) {
-            list.addView(LinearLayout(this).apply {
+            val emptyView = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(24), dp(64), dp(24), dp(24))
@@ -148,22 +170,30 @@ class MainActivity : RecBaseActivity() {
                 }, LinearLayout.LayoutParams(dp(72), dp(72)))
                 addView(PlentyUi.text(this@MainActivity, getString(if (all.isEmpty()) R.string.rec_none else R.string.rec_none_match), 1.15f, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(16), 0, dp(6)) })
                 if (all.isEmpty()) addView(PlentyUi.text(this@MainActivity, getString(R.string.rec_none_hint), 0.9f, muted).apply { gravity = Gravity.CENTER })
-            })
+            }
+            shownItems.add { emptyView.detached() }
         }
-        shown.forEach { r -> list.addView(row(r), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }) }
+        shown.forEach { r -> shownItems.add { row(r) } }
         val joined = org.plentysoftware.connect.Connect.client(this).isJoined
         if (all.isNotEmpty()) {
             val saved = all.count { it.hash.isNotEmpty() && !it.dirty }
             val count = resources.getQuantityString(R.plurals.rec_count, all.size, all.size)
-            list.addView(PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, count, saved) else count, 0.78f, muted).apply {
+            val footer = PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, count, saved) else count, 0.78f, muted).apply {
                 gravity = Gravity.CENTER
-                setPadding(0, dp(14), 0, 0)
-            })
+                setPadding(0, dp(4), 0, 0)
+            }
+            shownItems.add { footer.detached() }
         }
+        items = shownItems
+        @Suppress("NotifyDataSetChanged")
+        list.adapter?.notifyDataSetChanged()
         lastKey = ""
         drawPlayer()
         org.plentysoftware.bin.PlentyBin.tellIfPending(this)
     }
+
+    /** A view made once for the list, taken off the row it was on before (the list reuses rows). */
+    private fun View.detached(): View = also { (it.parent as? ViewGroup)?.removeView(it) }
 
     private fun row(r: RecStore.Recording): View {
         val box = LinearLayout(this).apply {
