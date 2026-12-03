@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="recorder_icon_background">#FF8C1D2C</color>
+    <color name="plenty_default_bar">#FF8C1D2C</color>
+    <color name="plenty_default_accent">#FFFF5A4E</color>
+</resources>
