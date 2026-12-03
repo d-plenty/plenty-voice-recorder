@@ -52,7 +52,8 @@ class RecStore private constructor(context: Context) {
     fun fileOf(r: Recording): File? = r.file.takeIf { it.isNotEmpty() }?.let { File(dir, it) }?.takeIf { it.exists() }
 
     fun put(r: Recording) {
-        synchronized(this) { items[r.id] = r.copy(dirty = true, deleted = false) }
+        // kept on this phone only: the server's copy of its sound goes after a while, so it's sent again if it's shared later
+        synchronized(this) { items[r.id] = r.copy(dirty = true, deleted = false, hash = if (r.local) "" else r.hash) }
         save()
     }
 
