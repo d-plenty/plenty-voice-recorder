@@ -17,6 +17,33 @@ class RecSettingsActivity : RecBaseActivity() {
     private lateinit var screen: PlentySettingsScreen
     private val prefs by lazy { RecPrefs(this) }
 
+    /** Picking a folder to save recordings to, or to add them from. */
+    private var folderSave = true
+    private val pickFolder = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) withFolder(uri, folderSave)
+    }
+
+    private fun withFolder(uri: Uri, save: Boolean) {
+        toast(if (save) R.string.rec_folder_saving else R.string.rec_folder_adding)
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            val message = try {
+                val r = if (save) RecFolder.save(this, uri) else RecFolder.add(this, uri)
+                val n = resources.getQuantityString(R.plurals.rec_recordings, r.done, r.done)
+                when {
+                    save && r.missing > 0 -> getString(R.string.rec_folder_saved_some, n, r.missing)
+                    save -> getString(R.string.rec_folder_saved, n)
+                    else -> getString(R.string.rec_imported, n)
+                }
+            } catch (e: Exception) {
+                e.message ?: getString(R.string.rec_folder_cant)
+            }
+            runOnUiThread {
+                toast(message, android.widget.Toast.LENGTH_LONG)
+                if (!isDestroyed) screen.draw()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         screen = PlentySettingsScreen(this, ::page) { row -> if (SharedPages.changesLook(row, this)) recreate() }
@@ -66,6 +93,16 @@ class RecSettingsActivity : RecBaseActivity() {
                     )
                 ),
             ),
+            backupRows = listOf(
+                SettingsRow.Action(s(R.string.rec_folder_save), s(R.string.rec_folder_save_info)) {
+                    folderSave = true
+                    pickFolder.launch(null)
+                },
+                SettingsRow.Action(s(R.string.rec_folder_add), s(R.string.rec_folder_add_info)) {
+                    folderSave = false
+                    pickFolder.launch(null)
+                },
+            ),
             helpUrl = "$REPO#readme",
             aboutPage = ABOUT,
         )
@@ -86,7 +123,8 @@ class RecSettingsActivity : RecBaseActivity() {
             SettingsSection(
                 s(R.string.rec_storage), listOf(
                     SettingsRow.Action(s(R.string.rec_space_used), value = {
-                        val bytes = RecStore.get(this).dir.listFiles()?.sumOf { it.length() } ?: 0L
+                        val store = RecStore.get(this)
+                        val bytes = listOf(store.dir, store.binDir).sumOf { d -> d.listFiles()?.sumOf { it.length() } ?: 0L }
                         android.text.format.Formatter.formatShortFileSize(this, bytes)
                     }) {},
                     SettingsRow.Note(s(R.string.rec_storage_note)),

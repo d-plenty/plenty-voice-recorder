@@ -154,7 +154,8 @@ class MainActivity : RecBaseActivity() {
         val joined = org.plentysoftware.connect.Connect.client(this).isJoined
         if (all.isNotEmpty()) {
             val saved = all.count { it.hash.isNotEmpty() && !it.dirty }
-            list.addView(PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, all.size, saved) else resources.getQuantityString(R.plurals.rec_count, all.size, all.size), 0.78f, muted).apply {
+            val count = resources.getQuantityString(R.plurals.rec_count, all.size, all.size)
+            list.addView(PlentyUi.text(this, if (joined) getString(R.string.rec_count_saved, count, saved) else count, 0.78f, muted).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(14), 0, 0)
             })
@@ -188,6 +189,8 @@ class MainActivity : RecBaseActivity() {
         words.addView(PlentyUi.text(this, r.name, 1f, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
         val whenText = DateUtils.getRelativeTimeSpanString(r.made, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
         words.addView(PlentyUi.text(this, listOfNotNull(whenText, RecStore.duration(r.seconds), whose(r)).joinToString(" · "), 0.82f, muted))
+        // said in words, not only by the cloud's colour: a long recording that can't go to the server
+        if (tooBig(r)) words.addView(PlentyUi.text(this, getString(R.string.rec_too_big_short), 0.78f, muted))
         box.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (r.starred) box.addView(ImageView(this).apply {
             setImageResource(R.drawable.rec_ic_star)
@@ -210,6 +213,10 @@ class MainActivity : RecBaseActivity() {
         return box
     }
 
+    /** Joined, yours, and over what the server takes in one go: it stays on this phone only. */
+    private fun tooBig(r: RecStore.Recording) = org.plentysoftware.connect.Connect.client(this).isJoined && r.owner.isEmpty() && !r.local &&
+        r.hash.isEmpty() && r.size > RecSync.MAX_UPLOAD
+
     private fun play(r: RecStore.Recording) {
         Player.toggle(this, r) { problem -> toast(problem) }
     }
@@ -222,6 +229,7 @@ class MainActivity : RecBaseActivity() {
             if (edit) getString(if (r.starred) R.string.rec_unstar else R.string.rec_star) to { store.put(r.copy(starred = !r.starred)) } else null,
             if (edit) getString(R.string.rec_add_note) to { note(r) } else null,
             getString(R.string.rec_share) to { share(r) },
+            getString(R.string.rec_send_nearby) to { sendNearby(r) },
             if (mine) getString(R.string.rec_where_kept) to { where(r) } else null,
             if (!mine) null else getString(R.string.rec_delete) to {
                 PlentyDialogs.show(this, getString(R.string.rec_delete_title, r.name), getString(R.string.rec_delete_bin), getString(R.string.rec_delete), {
@@ -279,20 +287,81 @@ class MainActivity : RecBaseActivity() {
         store.put(r.copy(note = it.take(2000)))
     }
 
+    /** Sends a copy to another app (messages, email, Bluetooth, Quick Share). Fetched from your server first if need be. */
     private fun share(r: RecStore.Recording) {
-        val f = store.fileOf(r)
-        if (f == null) {
-            toast(R.string.rec_play_first)
-            return
+        withFile(r) { f ->
+            // a copy named after the recording, so the other app sees a sensible name
+            val shareDir = java.io.File(cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+            val safe = r.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60).ifBlank { "Recording" }
+            val copy = java.io.File(shareDir, "$safe.${RecStore.safeExt(r.ext)}")
+            f.copyTo(copy, overwrite = true)
+            runOnUiThread {
+                val uri = FileProvider.getUriForFile(this, "$packageName.provider", copy)
+                val send = Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(Intent.createChooser(send, getString(R.string.rec_share)))
+            }
         }
-        // a copy named after the recording, so the other app sees a sensible name
-        val shareDir = java.io.File(cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val safe = r.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60).ifBlank { "Recording" }
-        val copy = java.io.File(shareDir, "$safe.${r.ext}")
-        f.copyTo(copy, overwrite = true)
-        val uri = FileProvider.getUriForFile(this, "$packageName.provider", copy)
-        val send = Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(send, getString(R.string.rec_share)))
+    }
+
+    /**
+     * Sends a copy straight to a phone nearby on the same Wi-Fi: this phone shows a QR code, and the other phone
+     * scans it in Plenty Voice Recorder (Settings, Move your data, Scan another phone's code). Encrypted, and
+     * nothing goes through any server. It arrives there as a new recording of theirs.
+     */
+    private fun sendNearby(r: RecStore.Recording) {
+        withFile(r) { f ->
+            if (f.length() > RecData.NEARBY_LIMIT) {
+                runOnUiThread { toast(R.string.rec_nearby_too_big, android.widget.Toast.LENGTH_LONG) }
+                return@withFile
+            }
+            val bytes = RecData.packOne(this, r)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                val sender = org.plentysoftware.share.PlentyLan.send(packageName, RecData.appName, bytes) {
+                    runOnUiThread { toast(org.fossify.commons.R.string.plenty_move_nearby_done) }
+                }
+                if (sender == null) {
+                    toast(org.fossify.commons.R.string.plenty_move_no_wifi, android.widget.Toast.LENGTH_LONG)
+                    return@runOnUiThread
+                }
+                val size = (260 * resources.displayMetrics.density).toInt()
+                val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), 0, dp(20), 0) }
+                box.addView(ImageView(this).apply {
+                    setImageBitmap(org.plentysoftware.share.SendOnce.qr(sender.offer.link(), size))
+                    adjustViewBounds = true
+                    contentDescription = getString(org.fossify.commons.R.string.plenty_move_nearby_qr)
+                })
+                box.addView(PlentyUi.text(this, getString(R.string.rec_nearby_hint), 0.9f, ink).apply { setPadding(0, dp(10), 0, 0) })
+                AlertDialog.Builder(this).setTitle(getString(R.string.rec_send_nearby_title, r.name)).setView(ScrollView(this).apply { addView(box) })
+                    .setPositiveButton(org.fossify.commons.R.string.plenty_done, null)
+                    .setOnDismissListener { sender.stop() }
+                    .showPlenty(this)
+            }
+        }
+    }
+
+    /** The recording's audio here (fetched from your server first if need be), then [then] away from the main thread. */
+    private fun withFile(r: RecStore.Recording, then: (java.io.File) -> Unit) {
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            var f = store.fileOf(r)
+            if (f == null && r.hash.isNotEmpty()) {
+                runOnUiThread { toast(R.string.rec_fetching) }
+                f = try {
+                    if (RecSync.fetchAudio(this, r)) store.get(r.id)?.let { store.fileOf(it) } else null
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            if (f == null) {
+                runOnUiThread { toast(R.string.rec_cant_fetch) }
+                return@ensureBackgroundThread
+            }
+            try {
+                then(f)
+            } catch (e: Exception) {
+                runOnUiThread { toast(e.message ?: getString(R.string.rec_cant_fetch)) }
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the player and the record button

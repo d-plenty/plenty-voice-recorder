@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <cache-path name="cache" path="." />
+    <!-- only the copies made to share a recording (MainActivity.share), nothing else in the app's storage -->
+    <cache-path name="share" path="share/" />
 </paths>

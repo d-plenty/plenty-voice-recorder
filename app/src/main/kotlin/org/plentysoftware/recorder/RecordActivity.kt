@@ -28,7 +28,6 @@ import org.fossify.commons.extensions.setStatusBarAppearance
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.PERMISSION_POST_NOTIFICATIONS
 import org.fossify.commons.helpers.PERMISSION_RECORD_AUDIO
-import java.io.File
 
 /** The recording screen: the time, the sound as you speak, a name, and Discard, Pause and Save. */
 class RecordActivity : RecBaseActivity() {
@@ -47,6 +46,8 @@ class RecordActivity : RecBaseActivity() {
         Recorder.onChange(changed)
         if (prefs.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Recorder.state == Recorder.State.IDLE) {
+            // a new recording: a new name (but not when the screen was only turned while asking for the microphone)
+            if (savedInstanceState == null) name.setText(RecStore.get(this).nextName(getString(R.string.rec_recording_word)))
             handlePermission(PERMISSION_RECORD_AUDIO) { granted ->
                 if (!granted) {
                     toast(R.string.rec_needs_mic)
@@ -121,8 +122,15 @@ class RecordActivity : RecBaseActivity() {
 
         col.addView(PlentyUi.text(this, getString(R.string.rec_name), 0.85f, muted).apply { setPadding(dp(4), dp(20), 0, dp(6)) })
         name = EditText(this).apply {
-            setText(RecStore.get(this@RecordActivity).nextName(getString(R.string.rec_recording_word)))
+            setText(Recorder.name ?: RecStore.get(this@RecordActivity).nextName(getString(R.string.rec_recording_word)))
             setSingleLine()
+            filters = arrayOf(android.text.InputFilter.LengthFilter(RecStore.MAX_NAME))
+            contentDescription = getString(R.string.rec_name)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) { Recorder.name = s?.toString() }
+            })
             setTextColor(ink)
             background = PlentyUi.rounded(this@RecordActivity, card, 16)
             setPadding(dp(16), 0, dp(16), 0)
@@ -156,11 +164,31 @@ class RecordActivity : RecBaseActivity() {
         setOnClickListener { onClick() }
     }
 
+    /** Whether this screen has seen the recording going (so it closes when it's saved from the notification). */
+    private var wasGoing = false
+
     private fun update() {
         val st = Recorder.state
-        status.text = getString(when (st) {
-            Recorder.State.RECORDING -> R.string.rec_recording
-            Recorder.State.PAUSED -> R.string.rec_paused
+        if (st != Recorder.State.IDLE) wasGoing = true
+        if (st == Recorder.State.IDLE && !isFinishing) {
+            val p = Recorder.problem
+            if (p == Recorder.Problem.NO_ROOM || p == Recorder.Problem.MIC_BUSY) {
+                Recorder.problem = null
+                toast(if (p == Recorder.Problem.NO_ROOM) R.string.rec_no_room else R.string.rec_mic_busy, android.widget.Toast.LENGTH_LONG)
+                finish()
+                return
+            }
+            if (wasGoing) {
+                // saved from the notification, or stopped by itself (it said why in a notification)
+                finish()
+                return
+            }
+        }
+        status.text = getString(when {
+            st == Recorder.State.RECORDING -> R.string.rec_recording
+            st == Recorder.State.PAUSED && Recorder.pausedFor == Recorder.Why.CALL -> R.string.rec_paused_call
+            st == Recorder.State.PAUSED && Recorder.pausedFor == Recorder.Why.MIC_TAKEN -> R.string.rec_paused_mic
+            st == Recorder.State.PAUSED -> R.string.rec_paused
             else -> R.string.rec_starting
         })
         dot.visibility = if (st == Recorder.State.RECORDING) View.VISIBLE else View.INVISIBLE
@@ -173,39 +201,17 @@ class RecordActivity : RecBaseActivity() {
     }
 
     private fun save() {
-        val seconds = (Recorder.elapsed() / 1000).toInt()
-        val f = Recorder.stop(this)
-        if (f == null || !f.exists()) {
-            toast(R.string.rec_too_short)
-            finish()
-            return
-        }
-        val store = RecStore.get(this)
-        val len = durationOf(f) ?: seconds
-        store.put(RecStore.Recording(
-            name = name.text.toString().trim().ifEmpty { store.nextName(getString(R.string.rec_recording_word)) }.take(80),
-            file = f.name, seconds = len, made = System.currentTimeMillis(), size = f.length(),
-        ))
-        org.plentysoftware.connect.ConnectSync.soon(this)
-        toast(R.string.rec_saved)
+        if (Recorder.state == Recorder.State.IDLE) { finish(); return }
+        wasGoing = false
+        val r = Recorder.save(this)
+        toast(if (r == null) R.string.rec_too_short else R.string.rec_saved)
         finish()
-    }
-
-    private fun durationOf(f: File): Int? {
-        val r = MediaMetadataRetriever()
-        return try {
-            r.setDataSource(f.absolutePath)
-            r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong()?.div(1000)?.toInt()
-        } catch (_: Exception) {
-            null
-        } finally {
-            try { r.release() } catch (_: Exception) {}
-        }
     }
 
     private fun discard() {
         if (Recorder.state == Recorder.State.IDLE) { finish(); return }
         PlentyDialogs.show(this, getString(R.string.rec_discard_title), getString(R.string.rec_discard_sure), getString(R.string.rec_discard), {
+            wasGoing = false
             Recorder.stop(this)?.delete()
             finish()
         }, getString(R.string.rec_keep_recording))

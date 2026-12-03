@@ -17,13 +17,19 @@
         <item quantity="one">%d recording</item>
         <item quantity="other">%d recordings</item>
     </plurals>
-    <string name="rec_count_saved">%1$d recordings · %2$d saved to your server</string>
+    <string name="rec_count_saved">%1$s · %2$d saved to your server</string>
+    <plurals name="rec_recordings">
+        <item quantity="one">%d recording</item>
+        <item quantity="other">%d recordings</item>
+    </plurals>
     <string name="rec_play_named">Play %s</string>
     <string name="rec_pause_named">Pause %s</string>
     <string name="rec_on_server">Saved to your server</string>
     <string name="rec_on_server_only">On your server: tap to fetch and play</string>
     <string name="rec_waiting">Waiting to save to your server</string>
-    <string name="rec_too_big">Too big to save to your server (over 48 MB)</string>
+    <string name="rec_too_big">Too long to save to your server (over about 50 minutes at high quality, or 100 at standard)</string>
+    <string name="rec_too_big_short">Too long for your server: kept on this phone</string>
+    <string name="rec_recovered">Recovered recording</string>
     <string name="rec_rename">Rename</string>
     <string name="rec_star">Star</string>
     <string name="rec_unstar">Take the star off</string>
@@ -33,7 +39,10 @@
     <string name="rec_delete">Delete</string>
     <string name="rec_delete_title">Delete %s?</string>
     <string name="rec_delete_sure">It\'s deleted from this phone and your server. This can\'t be undone.</string>
-    <string name="rec_play_first">Play it once first, to fetch it from your server.</string>
+    <string name="rec_send_nearby">Send to a phone nearby</string>
+    <string name="rec_send_nearby_title">Send “%s”</string>
+    <string name="rec_nearby_hint">On the other phone, open Plenty Voice Recorder, go to Settings, Move your data, then Scan another phone\'s code. Both phones need to be on the same Wi-Fi. Keep this open until it\'s done.</string>
+    <string name="rec_nearby_too_big">This recording\'s too big to send this way. Use Share instead (Quick Share or Bluetooth).</string>
     <string name="rec_save">Save</string>
 
     <!-- The player -->
@@ -53,6 +62,8 @@
     <string name="rec_new_recording">New recording</string>
     <string name="rec_recording">Recording</string>
     <string name="rec_paused">Paused</string>
+    <string name="rec_paused_call">Paused for a call</string>
+    <string name="rec_paused_mic">Paused: another app is using the microphone</string>
     <string name="rec_starting">Starting…</string>
     <string name="rec_carry_on">Carry on</string>
     <string name="rec_name">Name</string>
@@ -62,10 +73,15 @@
     <string name="rec_discard_sure">It won\'t be saved.</string>
     <string name="rec_keep_recording">Keep recording</string>
     <string name="rec_saved">Saved</string>
+    <string name="rec_saved_named">Saved “%s”</string>
+    <string name="rec_saved_full">Saved “%s”. The phone\'s storage was full, so it stopped.</string>
+    <string name="rec_saved_stopped">Saved “%s”. Recording stopped unexpectedly, so what was recorded is kept.</string>
+    <string name="rec_no_room">There isn\'t enough room on this phone to record. Free up some space and try again.</string>
+    <string name="rec_mic_busy">The microphone\'s busy (another app may be using it). Try again in a moment.</string>
     <string name="rec_too_short">That was too short to save.</string>
     <string name="rec_still_recording">Still recording. The notification brings you back.</string>
-    <string name="rec_needs_mic">Plenty Voice Recorder needs the microphone to record.</string>
-    <string name="rec_screen_off">Keeps recording with the screen off. Saves to your household server when you\'re home.</string>
+    <string name="rec_needs_mic">Plenty Voice Recorder needs the microphone to record. If you said no before, allow it in the phone\'s Settings, Apps, Voice Recorder, Permissions.</string>
+    <string name="rec_screen_off">Keeps recording with the screen off, and pauses for phone calls. Saves to your household server when you\'re home.</string>
     <string name="rec_quality_high_chip">High quality · M4A</string>
     <string name="rec_quality_standard_chip">Standard quality · M4A</string>
     <string name="rec_channel">Recording</string>
@@ -94,7 +110,18 @@
 
     <!-- Your data -->
     <string name="rec_not_backup">That isn\'t a Plenty Voice Recorder file.</string>
-    <string name="rec_imported">Added %d recordings</string>
+    <string name="rec_imported">Added %s.</string>
+    <string name="rec_export_too_big">Your recordings come to %s, too much for one file. Use Settings, Backups and moving, Save recordings to a folder instead.</string>
+    <string name="rec_folder_save">Save recordings to a folder</string>
+    <string name="rec_folder_save_info">Every recording of yours as an ordinary sound file, with a list of their names, notes and stars. Pick a folder on the phone, an SD card, a USB stick or a cloud app.</string>
+    <string name="rec_folder_add">Add recordings from a folder</string>
+    <string name="rec_folder_add_info">From a folder saved here (with their names and notes), or any sound files. Ones already here are left out.</string>
+    <string name="rec_folder_name">Voice recordings %s</string>
+    <string name="rec_folder_saving">Saving your recordings…</string>
+    <string name="rec_folder_adding">Adding recordings…</string>
+    <string name="rec_folder_saved">Saved %s.</string>
+    <string name="rec_folder_saved_some">Saved %1$s. %2$d couldn\'t be fetched from your server: try again at home.</string>
+    <string name="rec_folder_cant">Couldn\'t use that folder. Pick another one.</string>
     <string name="rec_delete_bin">It goes to the recycle bin for 30 days, and comes off your server.</string>
     <string name="rec_where_kept">Share and where it\'s kept</string>
     <string name="rec_theirs">%1$s\'s</string>

@@ -7,8 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import org.plentysoftware.connect.Connect
 import org.plentysoftware.connect.ConnectPull
-import org.plentysoftware.share.PlentyDataSource
-import org.plentysoftware.share.PlentyExport
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.booleanOrNull
@@ -20,17 +18,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /**
  * Your recordings on Plenty Connect: each one's audio goes up as a file, then its name and details. Recordings from
@@ -70,12 +60,23 @@ object RecSync {
     private fun syncOnce(context: Context) {
         val client = Connect.client(context)
         val store = RecStore.get(context)
-        // 1. audio first, so each record can name its file
-        store.allRaw().filter { it.dirty && !it.deleted && !it.local && it.hash.isEmpty() }.forEach { r ->
+        // 0. after a reinstall or on a new phone: your own things back first (see Restore below)
+        org.plentysoftware.connect.ConnectRestore.run(context, client, Restore(context))
+        // 1. audio first, so each record can name its file. One that won't go (the server's full, say) doesn't hold
+        // up the others or the rest of the sync: it's tried again next time, and the first problem is shown.
+        var problem: Exception? = null
+        store.allRaw().filter { it.dirty && !it.deleted && !it.local && it.owner.isEmpty() && it.hash.isEmpty() }.forEach { r ->
             val f = store.fileOf(r) ?: return@forEach
             if (f.length() > MAX_UPLOAD) return@forEach
-            val answer = client.upload("/api/v1/files", f.readBytes(), "audio/mp4").jsonObject
-            answer["hash"]?.jsonPrimitive?.contentOrNull?.let { store.setHash(r.id, it) }
+            try {
+                val answer = client.upload("/api/v1/files", f.readBytes(), "audio/mp4").jsonObject
+                RecStore.safeHash(answer["hash"]?.jsonPrimitive?.contentOrNull).takeIf { it.isNotEmpty() }?.let { store.setHash(r.id, it) }
+            } catch (e: org.plentysoftware.connect.ConnectClient.ConnectException) {
+                if (e.code == "unreachable" || e.code == "not-joined") throw e // nothing else will go either
+                if (problem == null) problem = e
+            } catch (e: OutOfMemoryError) {
+                if (problem == null) problem = IllegalStateException(context.getString(R.string.rec_too_big))
+            }
         }
         // 2. the records
         // ones kept on this phone only never go up (one that was up before is taken off the server)
@@ -97,10 +98,15 @@ object RecSync {
             results.forEachIndexed { i, e ->
                 val o = e.jsonObject
                 val r = batch.getOrNull(i) ?: return@forEachIndexed
+                val error = o["error"]?.jsonPrimitive?.contentOrNull
                 if (o["ok"]?.jsonPrimitive?.booleanOrNull == true) store.markSent(r.id, o["rev"]?.jsonPrimitive?.longOrNull ?: r.rev, r.hash)
                 else if (r.owner.isNotEmpty()) {
                     store.refused(r.id)
                     ConnectPull(context, client, "recorder").reset()
+                } else if (error == "taken" || error == "bad") {
+                    // yours, but the server has that id as someone else's (you imported their export, or were sent it
+                    // nearby): it goes up again as a new recording of your own
+                    store.rekey(r.id)
                 }
             }
         }
@@ -118,11 +124,25 @@ object RecSync {
                 store.fromServer(ch.id, ch.rev, ch.deleted, ch.data?.let { JSONObject(it.toString()) }, owner, ch.share)
             }
         }
+        problem?.let { throw it }
+    }
+
+    /**
+     * Taking things back after a reinstall (ConnectRestore). Voice Recorder names each recording with an id of its
+     * own (not the phone's device id), the same on every phone and every install, so a reinstall, the new app ID or a
+     * new phone already gets every recording of yours back through the normal pull above, and nothing needs moving.
+     * This only answers ConnectRestore's questions so it has nothing to do: every recording of this install's own
+     * name is treated as here, and none is made again under another name (that would make a second copy).
+     */
+    private class Restore(private val context: Context) : org.plentysoftware.connect.ConnectRestore.App {
+        override val collections = listOf(RECORDINGS)
+        override fun isHere(change: ConnectPull.Change, localId: String) = true
+        override fun restore(change: ConnectPull.Change): String? = null
     }
 
     /** A recording that's only on the server: its audio, fetched now. Call away from the main thread. */
     fun fetchAudio(context: Context, r: RecStore.Recording): Boolean {
-        if (r.hash.isEmpty()) return false
+        if (RecStore.safeHash(r.hash).isEmpty()) return false
         val bytes = Connect.client(context).download("/api/v1/files/${r.hash}")
         RecStore.get(context).gotAudio(r.id, bytes)
         return true
@@ -244,74 +264,5 @@ object Player {
         currentId = null
         loading = false
         changed()
-    }
-}
-
-/** Move your data: every recording, with its name and details, in one .zip. */
-object RecData : PlentyDataSource {
-    override val appName = "Plenty Voice Recorder"
-    override val kind = "recordings"
-
-    override fun export(context: Context): PlentyExport {
-        val store = RecStore.get(context)
-        val out = ByteArrayOutputStream()
-        ZipOutputStream(out).use { z ->
-            val list = JSONArray()
-            store.all().forEach { r ->
-                val f = store.fileOf(r) ?: return@forEach
-                val name = "${r.id}.${r.ext}"
-                z.putNextEntry(ZipEntry("recordings/$name"))
-                f.inputStream().use { it.copyTo(z) }
-                z.closeEntry()
-                list.put(RecStore.data(r).put("id", r.id).put("audio", "recordings/$name"))
-            }
-            z.putNextEntry(ZipEntry("recordings.json"))
-            z.write(JSONObject().put("app", "recorder").put("recordings", list).toString(2).toByteArray())
-            z.closeEntry()
-        }
-        return PlentyExport("plenty-voice-recorder-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip", "application/zip", out.toByteArray())
-    }
-
-    override fun import(context: Context, bytes: ByteArray, name: String?): String {
-        val store = RecStore.get(context)
-        val files = HashMap<String, ByteArray>()
-        var listJson: String? = null
-        ZipInputStream(bytes.inputStream()).use { z ->
-            while (true) {
-                val e = z.nextEntry ?: break
-                val data = z.readBytes()
-                if (e.name == "recordings.json") listJson = String(data) else files[e.name] = data
-            }
-        }
-        val list = listJson?.let { JSONObject(it).optJSONArray("recordings") } ?: throw IllegalArgumentException(context.getString(R.string.rec_not_backup))
-        var added = 0
-        val have = store.all().map { it.id }.toSet()
-        for (i in 0 until list.length()) {
-            val o = list.getJSONObject(i)
-            val id = o.optString("id")
-            if (id.isEmpty() || id in have) continue
-            val audio = files[o.optString("audio")] ?: continue
-            val ext = o.optString("ext", "m4a")
-            val fname = "$id.$ext"
-            File(store.dir, fname).writeBytes(audio)
-            store.put(RecStore.Recording(id = id, name = o.optString("name"), file = fname, ext = ext, seconds = o.optInt("seconds"),
-                made = o.optLong("made"), size = audio.size.toLong(), starred = o.optBoolean("starred"), note = o.optString("note")))
-            added++
-        }
-        RecSync.maybeSync(context, force = true)
-        return context.getString(R.string.rec_imported, added)
-    }
-}
-
-class RecApp : org.fossify.commons.FossifyApp() {
-    override fun onCreate() {
-        super.onCreate()
-        org.plentysoftware.share.PlentyData.app = RecData
-        // the recycle bin puts deleted recordings back, with their audio
-        org.plentysoftware.bin.PlentyBin.restorers[RecStore.BIN] = { c, e -> RecStore.get(c).restoreFromBin(org.json.JSONObject(e.data)) }
-        org.fossify.commons.helpers.ensureBackgroundThread { RecStore.get(this).tidyBin() }
-        org.plentysoftware.connect.ConnectSync.register(this) { c, force, done -> RecSync.maybeSync(c, force, done) }
-        org.plentysoftware.connect.Connect.onLeft = { c -> RecSync.forget(c) }
-        org.plentysoftware.welcome.PlentyWelcome.connectKinds = listOf(RecSync.RECORDINGS to getString(R.string.rec_sync_kind))
     }
 }

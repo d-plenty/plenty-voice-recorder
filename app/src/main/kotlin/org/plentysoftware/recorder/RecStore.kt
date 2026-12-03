@@ -49,7 +49,8 @@ class RecStore private constructor(context: Context) {
     fun all(): List<Recording> = synchronized(this) { items.values.filterNot { it.deleted } }.sortedByDescending { it.made }
     fun allRaw(): List<Recording> = synchronized(this) { items.values.toList() }
     fun get(id: String) = synchronized(this) { items[id] }?.takeIf { !it.deleted }
-    fun fileOf(r: Recording): File? = r.file.takeIf { it.isNotEmpty() }?.let { File(dir, it) }?.takeIf { it.exists() }
+    /** The recording's audio on this phone, or null. Only ever a file straight inside [dir]. */
+    fun fileOf(r: Recording): File? = r.file.takeIf { safeFileName(it) }?.let { File(dir, it) }?.takeIf { it.exists() }
 
     fun put(r: Recording) {
         // kept on this phone only: the server's copy of its sound goes after a while, so it's sent again if it's shared later
@@ -65,7 +66,7 @@ class RecStore private constructor(context: Context) {
         synchronized(this) { items[id] }?.takeIf { !it.deleted }?.let { r ->
             try {
                 val f = fileOf(r)
-                val kept = f?.let { File(binDir, "${r.id}.${r.ext}").also { b -> if (!it.renameTo(b)) it.copyTo(b, overwrite = true) } }
+                val kept = f?.let { File(binDir, fileName(r.id, r.ext)).also { b -> if (!it.renameTo(b)) it.copyTo(b, overwrite = true) } }
                 org.plentysoftware.bin.PlentyBin.put(app, BIN, r.name, duration(r.seconds),
                     data(r).put("id", r.id).put("binFile", kept?.name ?: "").toString())
             } catch (_: Exception) {
@@ -77,6 +78,21 @@ class RecStore private constructor(context: Context) {
             if (r.rev == 0L) items.remove(id) else items[id] = r.copy(dirty = true, deleted = true, file = "")
         }
         save()
+    }
+
+    /** A recording of yours the server won't take under its id (it's someone else's there: an import of their
+     *  export, say). It gets a new id of its own and goes up again as a new recording. */
+    fun rekey(id: String): String? {
+        val newId = UUID.randomUUID().toString()
+        synchronized(this) {
+            val r = items[id] ?: return null
+            if (r.owner.isNotEmpty()) return null
+            items.remove(id)
+            if (r.deleted) return null
+            items[newId] = r.copy(id = newId, rev = 0, dirty = true, share = "private")
+        }
+        save()
+        return newId
     }
 
     /** The next free "Recording 12". */
@@ -129,13 +145,13 @@ class RecStore private constructor(context: Context) {
                 items[id] = here.copy(rev = maxOf(rev, here.rev))
                 return@synchronized
             }
-            val hash = data.optString("file")
+            val hash = safeHash(data.optString("file"))
             val keepFile = if (here != null && here.hash == hash) here.file else ""
             if (here != null && keepFile.isEmpty()) fileOf(here)?.delete()
             items[id] = Recording(
-                id = id, name = data.optString("name").ifEmpty { "Recording" }, file = keepFile, ext = data.optString("ext", "m4a"),
+                id = id, name = cleanName(data.optString("name")).ifEmpty { "Recording" }, file = keepFile, ext = safeExt(data.optString("ext", "m4a")),
                 seconds = data.optInt("seconds"), made = data.optLong("made", System.currentTimeMillis()), size = data.optLong("size"),
-                starred = data.optBoolean("starred"), note = data.optString("note"), hash = hash, rev = rev, dirty = false,
+                starred = data.optBoolean("starred"), note = data.optString("note").take(MAX_NOTE), hash = hash, rev = rev, dirty = false,
                 owner = owner, share = share,
             )
         }
@@ -145,9 +161,11 @@ class RecStore private constructor(context: Context) {
     /** The audio fetched from the server, saved here. */
     fun gotAudio(id: String, bytes: ByteArray) {
         val r = get(id) ?: return
-        val name = "$id.${r.ext}"
-        File(dir, name).writeBytes(bytes)
-        synchronized(this) { items[id] = r.copy(file = name) }
+        val name = fileName(id, r.ext)
+        val tmp = File(dir, "$name.part")
+        tmp.writeBytes(bytes)
+        if (!tmp.renameTo(File(dir, name))) { tmp.delete(); return }
+        synchronized(this) { items[id]?.let { items[id] = it.copy(file = name) } }
         save()
     }
 
@@ -178,7 +196,7 @@ class RecStore private constructor(context: Context) {
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
                 val r = Recording(
-                    id = o.getString("id"), name = o.optString("name"), file = o.optString("localFile"), ext = o.optString("ext", "m4a"),
+                    id = o.getString("id"), name = o.optString("name"), file = o.optString("localFile"), ext = safeExt(o.optString("ext", "m4a")),
                     seconds = o.optInt("seconds"), made = o.optLong("made"), size = o.optLong("size"), starred = o.optBoolean("starred"),
                     note = o.optString("note"), hash = o.optString("hash"), rev = o.optLong("rev"), dirty = o.optBoolean("dirty", true),
                     deleted = o.optBoolean("deleted"), share = o.optString("share", "private"), local = o.optBoolean("local"),
@@ -203,15 +221,38 @@ class RecStore private constructor(context: Context) {
     /** Puts a recording back from the recycle bin. */
     fun restoreFromBin(data: JSONObject): Boolean {
         val id = data.optString("id").ifEmpty { return false }
-        val kept = data.optString("binFile").takeIf { it.isNotEmpty() }?.let { File(binDir, it) }?.takeIf { it.exists() }
-        val ext = data.optString("ext", "m4a")
-        val name = "$id.$ext"
+        val kept = data.optString("binFile").takeIf { safeFileName(it) }?.let { File(binDir, it) }?.takeIf { it.exists() }
+        val ext = safeExt(data.optString("ext", "m4a"))
+        val name = fileName(id, ext)
         if (kept != null && !kept.renameTo(File(dir, name))) kept.copyTo(File(dir, name), overwrite = true).also { kept.delete() }
-        val hash = data.optString("file")
+        val hash = safeHash(data.optString("file"))
         if (kept == null && hash.isEmpty()) return false
         put(Recording(id = id, name = data.optString("name"), file = if (kept != null) name else "", ext = ext, seconds = data.optInt("seconds"),
             made = data.optLong("made"), size = data.optLong("size"), starred = data.optBoolean("starred"), note = data.optString("note"), hash = hash))
         return true
+    }
+
+    /**
+     * Files in the recordings folder that no recording uses: a recording the app was closed in the middle of (the
+     * phone ran out of power, or Android stopped the app), or a fetch that didn't finish. One that still plays is
+     * kept as "Recovered recording"; anything else is deleted. Not while recording.
+     */
+    fun tidyFiles(): Int {
+        if (Recorder.state != Recorder.State.IDLE) return 0
+        val used = synchronized(this) { items.values.map { it.file }.filter { it.isNotEmpty() }.toSet() }
+        var recovered = 0
+        val recent = System.currentTimeMillis() - 2 * 60 * 1000L // a recording or a fetch that may have just started
+        dir.listFiles()?.filter { it.isFile && it.name !in used && it.lastModified() < recent }?.forEach { f ->
+            val seconds = if (f.name.startsWith("rec-") && f.length() > 0) durationOf(f) else null
+            if (seconds != null && seconds > 0) {
+                put(Recording(name = nextName(app.getString(R.string.rec_recovered)), file = f.name, seconds = seconds,
+                    made = f.lastModified(), size = f.length()))
+                recovered++
+            } else {
+                f.delete()
+            }
+        }
+        return recovered
     }
 
     /** Audio whose recycle bin entry has gone (emptied, or after 30 days). */
@@ -224,6 +265,39 @@ class RecStore private constructor(context: Context) {
 
     companion object {
         const val BIN = "recording"
+        const val MAX_NAME = 80
+        const val MAX_NOTE = 2000
+        private val EXTS = setOf("m4a", "mp4", "aac", "mp3", "ogg", "oga", "opus", "wav", "3gp", "amr", "flac", "webm")
+        private val HASH = Regex("^[A-Za-z0-9_-]{43}$")
+        private val FILE = Regex("^[A-Za-z0-9_.-]{1,120}$")
+
+        /** A sound file's type, only ever one we know ("m4a" otherwise): it becomes part of a file name. */
+        fun safeExt(ext: String?): String = ext?.lowercase()?.trim()?.takeIf { it in EXTS } ?: "m4a"
+
+        /** A file's sha256 on the server (43 characters), or "": it becomes part of the server address. */
+        fun safeHash(hash: String?): String = hash?.takeIf { HASH.matches(it) } ?: ""
+
+        /** A name of a file straight in the recordings folder: no folders, no "..". */
+        fun safeFileName(name: String?): Boolean = name != null && FILE.matches(name) && !name.startsWith(".")
+
+        /** The file name for a recording's audio, from its id (anything odd in the id becomes "_"). */
+        fun fileName(id: String, ext: String): String = id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(100).ifEmpty { "recording" } + "." + safeExt(ext)
+
+        /** A name to show: one line, no control characters, at most [MAX_NAME] long. */
+        fun cleanName(name: String?): String = (name ?: "").replace(Regex("[\\p{Cntrl}]"), " ").trim().take(MAX_NAME)
+
+        /** How long a sound file is, in seconds, or null if it doesn't play. */
+        fun durationOf(f: File): Int? {
+            val r = android.media.MediaMetadataRetriever()
+            return try {
+                r.setDataSource(f.absolutePath)
+                r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.let { ((it + 500) / 1000).toInt() }
+            } catch (_: Exception) {
+                null
+            } finally {
+                try { r.release() } catch (_: Exception) {}
+            }
+        }
         @Volatile private var instance: RecStore? = null
         fun get(context: Context) = instance ?: synchronized(this) { instance ?: RecStore(context).also { instance = it } }
 
@@ -253,11 +327,6 @@ class RecPrefs(context: Context) {
     var keepScreenOn: Boolean
         get() = p.getBoolean("screen_on", false)
         set(v) = p.edit().putBoolean("screen_on", v).apply()
-
-    /** Ask for a name when you save (otherwise "Recording 12", changeable later). */
-    var askName: Boolean
-        get() = p.getBoolean("ask_name", false)
-        set(v) = p.edit().putBoolean("ask_name", v).apply()
 
     var speed: Float
         get() = p.getFloat("speed", 1f)
