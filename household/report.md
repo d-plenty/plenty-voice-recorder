@@ -7,25 +7,25 @@ None found.
 ## light
 
 
-![light: joining the household](shots/001-light-joining-the-household.png)  
+![light: first open 1](shots/001-light-first-open-1.png)  
+light: first open 1
+
+![light: first open 2](shots/002-light-first-open-2.png)  
+light: first open 2
+
+![light: first open 3](shots/003-light-first-open-3.png)  
+light: first open 3
+
+![light: first open 4](shots/004-light-first-open-4.png)  
+light: first open 4
+
+![light: joining the household](shots/005-light-joining-the-household.png)  
 light: joining the household
 
-![light: joined](shots/002-light-joined.png)  
+![light: joined](shots/006-light-joined.png)  
 light: joined
 
 - joined the test household (light)
-
-![light (joined): first open 1](shots/003-light-joined-first-open-1.png)  
-light (joined): first open 1
-
-![light (joined): first open 2](shots/004-light-joined-first-open-2.png)  
-light (joined): first open 2
-
-![light (joined): first open 3](shots/005-light-joined-first-open-3.png)  
-light (joined): first open 3
-
-![light (joined): first open 4](shots/006-light-joined-first-open-4.png)  
-light (joined): first open 4
 
 ![light: main screen](shots/007-light-main-screen.png)  
 light: main screen
@@ -103,5 +103,5 @@ Settings > About
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.9.3 on port 8787, data in /tmp/household-7QDhy6
+Plenty Connect 0.9.3 on port 8787, data in /tmp/household-Xg0qDV
 ```
