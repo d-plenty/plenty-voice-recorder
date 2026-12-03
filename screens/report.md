@@ -1,4 +1,4 @@
-# Screen check: family.plenty.recorder.debug
+# Screen check: org.plentysoftware.recorder.debug
 
 ## Problems
 
