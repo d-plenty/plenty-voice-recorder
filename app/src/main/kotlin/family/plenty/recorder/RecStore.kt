@@ -31,6 +31,12 @@ class RecStore private constructor(context: Context) {
         val note: String = "",
         /** The audio's sha256 on the server ("" until it's uploaded). */
         val hash: String = "",
+        /** Who it's shared with on Plenty Connect ("private", "household:view", "people:<id>=edit"...). */
+        val share: String = "private",
+        /** Kept on this phone only: never sent to Plenty Connect. */
+        val local: Boolean = false,
+        /** "" for yours, or the person's id whose it is (shared with you). */
+        val owner: String = "",
         val rev: Long = 0,
         val dirty: Boolean = true,
         val deleted: Boolean = false,
@@ -82,6 +88,18 @@ class RecStore private constructor(context: Context) {
 
     // ---------------------------------------------------------------- sync
 
+    /** A change to someone else's recording was turned down (view only): the server's copy comes back. */
+    fun refused(id: String) {
+        synchronized(this) { items[id]?.let { items[id] = it.copy(dirty = false) } }
+        save(notify = false)
+    }
+
+    /** Where a recording of yours is kept, and who it's shared with. */
+    fun setPlace(id: String, share: String, local: Boolean) {
+        val r = get(id) ?: return
+        put(r.copy(share = if (local) "private" else share, local = local))
+    }
+
     fun markSent(id: String, rev: Long, hash: String) {
         synchronized(this) {
             val r = items[id] ?: return
@@ -96,9 +114,10 @@ class RecStore private constructor(context: Context) {
     }
 
     /** A recording from your other phones, or a change to one. Its audio comes when you play it. */
-    fun fromServer(id: String, rev: Long, deleted: Boolean, data: JSONObject?) {
+    fun fromServer(id: String, rev: Long, deleted: Boolean, data: JSONObject?, owner: String = "", share: String = "private") {
         synchronized(this) {
             val here = items[id]
+            if (here != null && here.local) return@synchronized // on this phone only: the server doesn't touch it
             if (deleted) {
                 here?.let { fileOf(it)?.delete() }
                 items.remove(id)
@@ -116,6 +135,7 @@ class RecStore private constructor(context: Context) {
                 id = id, name = data.optString("name").ifEmpty { "Recording" }, file = keepFile, ext = data.optString("ext", "m4a"),
                 seconds = data.optInt("seconds"), made = data.optLong("made", System.currentTimeMillis()), size = data.optLong("size"),
                 starred = data.optBoolean("starred"), note = data.optString("note"), hash = hash, rev = rev, dirty = false,
+                owner = owner, share = share,
             )
         }
         save()
@@ -132,8 +152,8 @@ class RecStore private constructor(context: Context) {
 
     fun forgetServer() {
         synchronized(this) {
-            items.entries.removeAll { it.value.deleted || it.value.file.isEmpty() }
-            items.replaceAll { _, v -> v.copy(rev = 0, dirty = true, hash = "") }
+            items.entries.removeAll { it.value.deleted || it.value.file.isEmpty() || it.value.owner.isNotEmpty() }
+            items.replaceAll { _, v -> v.copy(rev = 0, dirty = true, hash = "", share = "private") }
         }
         save(notify = false)
     }
@@ -145,7 +165,8 @@ class RecStore private constructor(context: Context) {
 
     fun toJson(meta: Boolean = true): JSONArray = JSONArray(synchronized(this) { items.values.filter { meta || !it.deleted }.toList() }.map { r ->
         data(r).put("id", r.id).put("localFile", r.file).also {
-            if (meta) it.put("rev", r.rev).put("dirty", r.dirty).put("deleted", r.deleted).put("hash", r.hash)
+            it.put("share", r.share).put("local", r.local)
+            if (meta) it.put("rev", r.rev).put("dirty", r.dirty).put("deleted", r.deleted).put("hash", r.hash).put("owner", r.owner)
         }
     })
 
@@ -159,7 +180,8 @@ class RecStore private constructor(context: Context) {
                     id = o.getString("id"), name = o.optString("name"), file = o.optString("localFile"), ext = o.optString("ext", "m4a"),
                     seconds = o.optInt("seconds"), made = o.optLong("made"), size = o.optLong("size"), starred = o.optBoolean("starred"),
                     note = o.optString("note"), hash = o.optString("hash"), rev = o.optLong("rev"), dirty = o.optBoolean("dirty", true),
-                    deleted = o.optBoolean("deleted"),
+                    deleted = o.optBoolean("deleted"), share = o.optString("share", "private"), local = o.optBoolean("local"),
+                    owner = o.optString("owner"),
                 )
                 items[r.id] = r
             }

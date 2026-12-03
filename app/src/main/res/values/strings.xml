@@ -95,4 +95,10 @@
     <string name="rec_not_backup">That isn\'t a Plenty Voice Recorder file.</string>
     <string name="rec_imported">Added %d recordings</string>
     <string name="rec_delete_bin">It goes to the recycle bin for 30 days, and comes off your server.</string>
+    <string name="rec_where_kept">Share and where it\'s kept</string>
+    <string name="rec_theirs">%1$s\'s</string>
+    <string name="rec_household">The household</string>
+    <string name="rec_someone">Someone</string>
+    <string name="rec_phone_only">This phone only</string>
+    <string name="rec_shared">Shared</string>
 </resources>
