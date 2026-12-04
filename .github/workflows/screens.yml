@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     # The same check on a normal phone, then with the largest text, a small phone, a tablet and the phone turned
-    # sideways. Each goes to its own folder on ci-results (screens, screens-large-text, screens-small-phone...).
+    # sideways (a small phone is 360x640 dp, made 1080x1920 pixels: screens.py swipes at fixed pixels). Each goes to its own folder on ci-results (screens, screens-large-text, screens-small-phone...).
     # Dark mode in each run is true black (the apps' default in dark mode).
     strategy:
       fail-fast: false
@@ -30,7 +30,7 @@ jobs:
             setup: 'adb shell settings put system font_scale 2.0'
           - variant: small-phone
             folder: screens-small-phone
-            setup: 'adb shell wm size 720x1280 && adb shell wm density 320 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
+            setup: 'adb shell wm size 1080x1920 && adb shell wm density 480 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
           - variant: tablet
             folder: screens-tablet
             setup: 'adb shell wm size 1600x2560 && adb shell wm density 320 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
