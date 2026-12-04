@@ -1,18 +1,15 @@
 # screens: success
 
-- commit: abf13dce52333d188b3008e58d7b8751419f5391
+- commit: 989df6fc16e71c7b847e847c18d75782e52f40fb
 - ref: checks-0.4
-- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47231434776
-- time: 2026-12-04T01:10:01Z
+- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47241638041
+- time: 2026-12-04T01:33:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/MyContextWrapper.kt:44:16 'field locale: Locale!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/SimpleContactsHelper.kt:333:38 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/SimpleContactsHelper.kt:385:22 'fun into(p0: Int, p1: Int): FutureTarget<Bitmap!>!' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:141:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:141:28 'static field PROTOCOL_AIM: Int' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:142:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
@@ -61,7 +58,10 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-a
 > Task :plenty-apps:commons:compressDebugJavaRes
 > Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
+
 > Task :app:compileFossDebugKotlin
+w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/app/src/main/kotlin/org/plentysoftware/recorder/RecSync.kt:151:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+
 > Task :app:compileFossDebugJavaWithJavac
 > Task :app:compressFossDebugJavaRes
 > Task :app:mergeFossDebugJavaResource
@@ -71,7 +71,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/plenty-a
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796345759692.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796347101710.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/build/reports/problems/problems-report.html
 
@@ -81,7 +81,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 50s
+BUILD SUCCESSFUL in 2m 28s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 
@@ -102,7 +102,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 - Settings > Recycle bin: opened a new screen or dialog
 - Settings > About Recycle bin: opened a new screen or dialog
 - Settings > Privacy and security: opened a new screen or dialog
-- Settings > Advanced: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Advanced: opened a new screen or dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen or dialog
 
