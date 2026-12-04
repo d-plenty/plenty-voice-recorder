@@ -28,10 +28,10 @@ light: tab Record
 ![light: settings](shots/007-light-settings.png)  
 light: settings
 
-![Settings > Recording, High (about 1 MB a minute)](shots/008-settings-recording-high-about-1-mb-a-minute.png)  
-Settings > Recording, High (about 1 MB a minute)
+![Settings > Recording, High](shots/008-settings-recording-high.png)  
+Settings > Recording, High
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 
 ![Settings > Make it yours](shots/009-settings-make-it-yours.png)  
 Settings > Make it yours
@@ -131,10 +131,10 @@ dark: tab Record
 ![dark: settings](shots/028-dark-settings.png)  
 dark: settings
 
-![Settings > Recording, High (about 1 MB a minute)](shots/029-settings-recording-high-about-1-mb-a-minute.png)  
-Settings > Recording, High (about 1 MB a minute)
+![Settings > Recording, High](shots/029-settings-recording-high.png)  
+Settings > Recording, High
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 
 ![Settings > Make it yours](shots/030-settings-make-it-yours.png)  
 Settings > Make it yours
