@@ -25,10 +25,10 @@ light: main screen
 ![light: settings](shots/006-light-settings.png)  
 light: settings
 
-![Settings > Recording, High (about 1 MB a minute)](shots/007-settings-recording-high-about-1-mb-a-minute.png)  
-Settings > Recording, High (about 1 MB a minute)
+![Settings > Recording, High](shots/007-settings-recording-high.png)  
+Settings > Recording, High
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 
 ![Settings > Make it yours](shots/008-settings-make-it-yours.png)  
 Settings > Make it yours
@@ -45,7 +45,7 @@ Settings > Language and region
 
 - Settings > Language and region: opened a new screen or dialog
 
-- Settings > Notification settings: opened another app (com.android.settings)
+- Settings > Notification settings: opened another app (com.google.android.apps.nexuslauncher)
 
 ![Settings > About Notification settings](shots/011-settings-about-notification-settings.png)  
 Settings > About Notification settings
@@ -125,10 +125,10 @@ dark: main screen
 ![dark: settings](shots/026-dark-settings.png)  
 dark: settings
 
-![Settings > Recording, High (about 1 MB a minute)](shots/027-settings-recording-high-about-1-mb-a-minute.png)  
-Settings > Recording, High (about 1 MB a minute)
+![Settings > Recording, High](shots/027-settings-recording-high.png)  
+Settings > Recording, High
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 
 ![Settings > Make it yours](shots/028-settings-make-it-yours.png)  
 Settings > Make it yours
