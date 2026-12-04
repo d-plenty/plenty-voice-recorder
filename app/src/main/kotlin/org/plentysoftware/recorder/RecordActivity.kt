@@ -105,7 +105,7 @@ class RecordActivity : RecBaseActivity() {
         statusRow.addView(status)
         box.addView(statusRow)
         time = TextView(this).apply {
-            textSize = 54f
+            textSize = if (resources.configuration.screenHeightDp < 500) 40f else 54f
             setTextColor(ink)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setPadding(0, dp(12), 0, dp(12))
@@ -113,7 +113,7 @@ class RecordActivity : RecBaseActivity() {
         box.addView(time)
         wave = WaveView(this, accent, PlentyTheme.mix(card, ink, 0.18f))
         wave.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        box.addView(wave, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(90)))
+        box.addView(wave, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(if (resources.configuration.screenHeightDp < 500) 56 else 90)))
         box.addView(PlentyUi.text(this, getString(if (prefs.quality == "high") R.string.rec_quality_high_chip else R.string.rec_quality_standard_chip), 0.8f, PlentyTheme.readableAccent(accent, soft, true), bold = true).apply {
             background = PlentyUi.rounded(this@RecordActivity, soft, 12)
             setPadding(dp(12), dp(6), dp(12), dp(6))
@@ -146,17 +146,26 @@ class RecordActivity : RecBaseActivity() {
         buttons.addView(pauseButton, LinearLayout.LayoutParams(dp(92), dp(92)).apply { marginStart = dp(28); marginEnd = dp(28) })
         val saveBg = PlentyTheme.shownBarColor(this)
         buttons.addView(round(R.drawable.rec_ic_tick, getString(R.string.rec_save), saveBg, PlentyTheme.onColor(saveBg), 60) { save() })
-        col.addView(buttons)
-        col.addView(PlentyUi.text(this, getString(R.string.rec_screen_off), 0.8f, muted).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(16), dp(8), 0) })
-        // scrolls when it doesn't fit (a phone turned sideways, the largest text); the buttons stay at the bottom when it does
+        // the time, the sound and the name scroll if they don't fit (a phone turned sideways, the largest text);
+        // Discard, Pause and Save stay on screen at the bottom, above the navigation bar or a tablet's taskbar
         root.addView(android.widget.ScrollView(this).apply {
             isFillViewport = true
             addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        // above the navigation bar, a tablet's taskbar and the keyboard, so Save and Pause are never under them
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(col) { v, insets ->
+        val foot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        foot.addView(buttons)
+        val short = resources.configuration.screenHeightDp < 500
+        // on a short screen the line under the buttons gives its room to the recording
+        if (!short) foot.addView(PlentyUi.text(this, getString(R.string.rec_screen_off), 0.8f, muted).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(16), dp(8), 0) })
+        root.addView(foot, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(foot) { v, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars() or androidx.core.view.WindowInsetsCompat.Type.ime())
-            v.setPadding(dp(20) + bars.left, dp(18), dp(20) + bars.right, dp(24) + bars.bottom)
+            v.setPadding(dp(20) + bars.left, if (short) dp(8) else dp(12), dp(20) + bars.right, (if (short) dp(10) else dp(24)) + bars.bottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(col) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            v.setPadding(dp(20) + bars.left, dp(18), dp(20) + bars.right, dp(8))
             insets
         }
         setContentView(root)

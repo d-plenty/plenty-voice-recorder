@@ -161,7 +161,8 @@ class MainActivity : RecBaseActivity() {
             val emptyView = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(dp(24), dp(64), dp(24), dp(24))
+                // less room above it on a short screen (a phone turned sideways), so it isn't under the player
+                setPadding(dp(24), dp(if (resources.configuration.screenHeightDp < 500) 12 else 64), dp(24), dp(24))
                 addView(ImageView(this@MainActivity).apply {
                     setImageResource(R.drawable.rec_ic_mic)
                     imageTintList = ColorStateList.valueOf(textAccent)
