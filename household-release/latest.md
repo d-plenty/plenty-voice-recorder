@@ -1,9 +1,9 @@
 # household-release: success
 
-- commit: d8ce9303a06943f92b55b845525129099e33cc0d
-- ref: checks-0.4
-- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47235609783
-- time: 2026-12-04T01:14:38Z
+- commit: d30f15775efb47d36e002b575b22c07cfcba8f17
+- ref: main
+- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47253168636
+- time: 2026-12-04T02:57:37Z
 
 ## Errors
 ```
@@ -67,8 +67,8 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/.househo
 > Task :plenty-apps:commons:mergeReleaseGeneratedProguardFiles
 > Task :plenty-apps:commons:exportReleaseConsumerProguardFiles
 > Task :plenty-apps:commons:compressReleaseJavaRes
-> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
 > Task :plenty-apps:commons:bundleLibCompileToJarRelease
+> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
 
 > Task :app:compileFossReleaseKotlin
 w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/.household/plenty-connect/android/app/src/main/kotlin/org/plentysoftware/connect/app/SignInActivity.kt:33:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
@@ -85,7 +85,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/.househo
 > Task :app:packageFossRelease
 > Task :app:createFossReleaseApkListingFileRedirect
 > Task :app:assembleFossRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796346047634.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796352200959.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/.household/plenty-connect/android/build/reports/problems/problems-report.html
 
@@ -95,7 +95,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 4m
+BUILD SUCCESSFUL in 4m 17s
 69 actionable tasks: 69 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 
@@ -105,7 +105,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 
 ## light
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 - Settings > Make it yours: opened a new screen or dialog
 - Settings > Accessibility: opened a new screen or dialog
 - Settings > Language and region: opened a new screen or dialog
@@ -126,8 +126,8 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["Google sdk_gphone64_x86_64", "dev_8HxR4jXY.", "on", null]], "records": {"recordings": {}}}
-- uninstalled and installed again: {"devices": [["Google sdk_gphone64_x86_64", "dev_8HxR4jXY.", "removed", "dev_sKG9sEMSDRwO"], ["Google sdk_gphone64_x86_64", "dev_sKG9sEMS.", "on", null]], "records": {"recordings": {}}}
-- left and joined again: {"devices": [["Google sdk_gphone64_x86_64", "dev_8HxR4jXY.", "removed", "dev_sKG9sEMSDRwO"], ["Google sdk_gphone64_x86_64", "dev_sKG9sEMS.", "on", null]], "records": {"recordings": {}}}
+- first install, after the Plenty Connect app: {"devices": [["Google sdk_gphone64_x86_64", "dev_dmZIgWnf.", "on", null]], "records": {"recordings": {}}}
+- uninstalled and installed again: {"devices": [["Google sdk_gphone64_x86_64", "dev_dmZIgWnf.", "removed", "dev_ncH3grKCoguK"], ["Google sdk_gphone64_x86_64", "dev_ncH3grKC.", "on", null]], "records": {"recordings": {}}}
+- left and joined again: {"devices": [["Google sdk_gphone64_x86_64", "dev_dmZIgWnf.", "removed", "dev_ncH3grKCoguK"], ["Google sdk_gphone64_x86_64", "dev_ncH3grKC.", "on", null]], "records": {"recordings": {}}}
 0 problems
 ```
