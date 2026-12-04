@@ -30,13 +30,13 @@ jobs:
             setup: 'adb shell settings put system font_scale 2.0'
           - variant: small-phone
             folder: screens-small-phone
-            setup: 'adb shell wm size 720x1280 && adb shell wm density 320'
+            setup: 'adb shell wm size 720x1280 && adb shell wm density 320 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
           - variant: tablet
             folder: screens-tablet
-            setup: 'adb shell wm size 1600x2560 && adb shell wm density 320'
+            setup: 'adb shell wm size 1600x2560 && adb shell wm density 320 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
           - variant: sideways
             folder: screens-sideways
-            setup: 'adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1'
+            setup: 'adb shell settings put system accelerometer_rotation 0 && adb shell cmd window user-rotation lock 1 && sleep 5'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
