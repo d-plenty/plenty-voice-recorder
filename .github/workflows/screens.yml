@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     # The same check on a normal phone, then with the largest text, a small phone, a tablet and the phone turned
-    # sideways (a small phone is 360x640 dp, made 1080x1920 pixels: screens.py swipes at fixed pixels). Each goes to its own folder on ci-results (screens, screens-large-text, screens-small-phone...).
+    # sideways (a small phone is 360x640 dp, made 1080x1920 pixels: screens.py swipes at fixed pixels). Sideways is a screen wider than it is tall (the emulator doesn't keep a rotation lock): the app lays out as it would turned. Each goes to its own folder on ci-results (screens, screens-large-text, screens-small-phone...).
     # Dark mode in each run is true black (the apps' default in dark mode).
     strategy:
       fail-fast: false
@@ -36,7 +36,7 @@ jobs:
             setup: 'adb shell wm size 1600x2560 && adb shell wm density 320 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
           - variant: sideways
             folder: screens-sideways
-            setup: 'adb shell settings put system accelerometer_rotation 0 && adb shell cmd window user-rotation lock 1 && sleep 5'
+            setup: 'adb shell wm size 2400x1080 && adb shell wm density 420 && sleep 30 && adb shell input keyevent KEYCODE_HOME'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
