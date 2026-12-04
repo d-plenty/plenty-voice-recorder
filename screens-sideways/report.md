@@ -19,23 +19,35 @@ light: first open 3
 ![light: first open 4](shots/004-light-first-open-4.png)  
 light: first open 4
 
-![light: main screen](shots/005-light-main-screen.png)  
+![light: first open 5](shots/005-light-first-open-5.png)  
+light: first open 5
+
+![light: first open 6](shots/006-light-first-open-6.png)  
+light: first open 6
+
+![light: first open 7](shots/007-light-first-open-7.png)  
+light: first open 7
+
+![light: first open 8](shots/008-light-first-open-8.png)  
+light: first open 8
+
+![light: main screen](shots/009-light-main-screen.png)  
 light: main screen
 
-![light: main screen: Record](shots/006-light-main-screen-record.png)  
+![light: main screen: Record](shots/010-light-main-screen-record.png)  
 light: main screen: Record
 
 - light: main screen: opened Record
 
-![light: settings](shots/007-light-settings.png)  
+![light: settings](shots/011-light-settings.png)  
 light: settings
 
-![Settings > Recording, High](shots/008-settings-recording-high.png)  
+![Settings > Recording, High](shots/012-settings-recording-high.png)  
 Settings > Recording, High
 
 - Settings > Recording, High: opened a new screen or dialog
 
-![Settings > Make it yours](shots/009-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/013-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen or dialog
@@ -44,35 +56,35 @@ Settings > Make it yours
 ## dark
 
 
-![dark: first open 1](shots/010-dark-first-open-1.png)  
+![dark: first open 1](shots/014-dark-first-open-1.png)  
 dark: first open 1
 
-![dark: first open 2](shots/011-dark-first-open-2.png)  
+![dark: first open 2](shots/015-dark-first-open-2.png)  
 dark: first open 2
 
-![dark: first open 3](shots/012-dark-first-open-3.png)  
+![dark: first open 3](shots/016-dark-first-open-3.png)  
 dark: first open 3
 
-![dark: first open 4](shots/013-dark-first-open-4.png)  
+![dark: first open 4](shots/017-dark-first-open-4.png)  
 dark: first open 4
 
-![dark: main screen](shots/014-dark-main-screen.png)  
+![dark: main screen](shots/018-dark-main-screen.png)  
 dark: main screen
 
-![dark: main screen: Record](shots/015-dark-main-screen-record.png)  
+![dark: main screen: Record](shots/019-dark-main-screen-record.png)  
 dark: main screen: Record
 
 - dark: main screen: opened Record
 
-![dark: settings](shots/016-dark-settings.png)  
+![dark: settings](shots/020-dark-settings.png)  
 dark: settings
 
-![Settings > Recording, High](shots/017-settings-recording-high.png)  
+![Settings > Recording, High](shots/021-settings-recording-high.png)  
 Settings > Recording, High
 
 - Settings > Recording, High: opened a new screen or dialog
 
-![Settings > Make it yours](shots/018-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/022-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen or dialog
@@ -81,5 +93,5 @@ Settings > Make it yours
 ## The icon on the home screen
 
 
-![app drawer](shots/019-app-drawer.png)  
+![app drawer](shots/023-app-drawer.png)  
 app drawer
