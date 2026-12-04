@@ -34,10 +34,10 @@ light: tab Record
 ![light: settings](shots/007-light-settings.png)  
 light: settings
 
-![Settings > Recording, High (about 1 MB a minute)](shots/008-settings-recording-high-about-1-mb-a-minute.png)  
-Settings > Recording, High (about 1 MB a minute)
+![Settings > Recording, High](shots/008-settings-recording-high.png)  
+Settings > Recording, High
 
-- Settings > Recording, High (about 1 MB a minute): opened a new screen or dialog
+- Settings > Recording, High: opened a new screen or dialog
 
 ![Settings > Make it yours](shots/009-settings-make-it-yours.png)  
 Settings > Make it yours
@@ -116,7 +116,7 @@ Settings > About
 ## Scenarios (checked on the server)
 
 
-- first install, after the Plenty Connect app: {"devices": [["Google sdk_gphone64_x86_64", "dev__NDVSJnG.", "on", null]], "records": {"recordings": {}}}
+- first install, after the Plenty Connect app: {"devices": [["Google sdk_gphone64_x86_64", "dev_c2Y2uzf2.", "on", null]], "records": {"recordings": {}}}
 
 ![reinstalled: first open 1](shots/022-reinstalled-first-open-1.png)  
 reinstalled: first open 1
@@ -130,7 +130,7 @@ reinstalled: first open 3
 ![reinstalled: after Use Plenty Connect](shots/025-reinstalled-after-use-plenty-connect.png)  
 reinstalled: after Use Plenty Connect
 
-- uninstalled and installed again: {"devices": [["Google sdk_gphone64_x86_64", "dev__NDVSJnG.", "removed", "dev_5IA13vv4NzdM"], ["Google sdk_gphone64_x86_64", "dev_5IA13vv4.", "on", null]], "records": {"recordings": {}}}
+- uninstalled and installed again: {"devices": [["Google sdk_gphone64_x86_64", "dev_c2Y2uzf2.", "removed", "dev_XwmRMD8eGWee"], ["Google sdk_gphone64_x86_64", "dev_XwmRMD8e.", "on", null]], "records": {"recordings": {}}}
 
 ![reinstalled: main screen](shots/026-reinstalled-main-screen.png)  
 reinstalled: main screen
@@ -138,7 +138,7 @@ reinstalled: main screen
 ![left Plenty Connect](shots/027-left-plenty-connect.png)  
 left Plenty Connect
 
-- left and joined again: {"devices": [["Google sdk_gphone64_x86_64", "dev__NDVSJnG.", "removed", "dev_5IA13vv4NzdM"], ["Google sdk_gphone64_x86_64", "dev_5IA13vv4.", "on", null]], "records": {"recordings": {}}}
+- left and joined again: {"devices": [["Google sdk_gphone64_x86_64", "dev_c2Y2uzf2.", "removed", "dev_XwmRMD8eGWee"], ["Google sdk_gphone64_x86_64", "dev_XwmRMD8e.", "on", null]], "records": {"recordings": {}}}
 # The test household
 
 - Declan (admin): the app on the emulator joins as him.
@@ -152,5 +152,5 @@ left Plenty Connect
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.11.0 on port 8787, data in /tmp/household-sO4LnE
+Plenty Connect 0.11.1 on port 8787, data in /tmp/household-NzC0Ab
 ```
