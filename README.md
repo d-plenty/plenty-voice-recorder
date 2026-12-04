@@ -33,17 +33,24 @@
 </p>
 
 
+<p align="center">
+  <img src="https://apps.plentysoftware.org/voice-recorder/shots/1.webp" width="200" alt="Plenty Voice Recorder: main screen">
+  <img src="https://apps.plentysoftware.org/voice-recorder/shots/2.webp" width="200" alt="Plenty Voice Recorder: main screen, dark">
+</p>
+
 Plenty Voice Recorder records voice notes, meetings and ideas in good quality, keeps recording with the screen off, and can save every recording to your own Plenty Connect server.
 
 > **Testing.** Plenty Voice Recorder is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
 
 ## What it does
 
-- **One tap to record**: Pause, carry on, then save or throw it away.
+- **One tap to record**: Pause, carry on, then save or throw it away. It pauses for a phone call and carries on after.
+- **Never lost**: If the phone fills up or the app is closed, what it has so far is saved.
 - **Name and find**: Give recordings names, star the ones that matter, and search them.
 - **Play back**: Skip back and forward, and change the speed.
 - **Quality**: Standard or high quality, in .m4a files any player opens.
-- **Share**: Send a recording to another app, or by QR code to a phone nearby.
+- **Share**: Send a recording to another app, or by QR code to a phone nearby (same Wi-Fi, encrypted, no server).
+- **Move them all**: Save every recording to a folder, or add recordings from one.
 - **Plenty Connect**: Every recording saved to your household server, shared with the household or just some people if you like, or kept on this phone only.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
 - **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
@@ -80,6 +87,8 @@ cd plenty-voice-recorder
 ## Credits
 
 Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
+And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
 
 ## Privacy
 
