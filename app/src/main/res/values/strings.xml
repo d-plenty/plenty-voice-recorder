@@ -92,9 +92,9 @@
     <string name="rec_recording_page">Recording</string>
     <string name="rec_recording_desc">How good recordings sound, and how much room they take.</string>
     <string name="rec_quality">Quality</string>
-    <string name="rec_quality_info">High is best for music and meetings; Standard is fine for voice notes and half the size.</string>
-    <string name="rec_quality_high">High (about 1 MB a minute)</string>
-    <string name="rec_quality_standard">Standard (about 0.5 MB a minute)</string>
+    <string name="rec_quality_info">High (about 1 MB a minute) is best for music and meetings. Standard (about 0.5 MB a minute) is fine for voice notes and half the size.</string>
+    <string name="rec_quality_high">High</string>
+    <string name="rec_quality_standard">Standard</string>
     <string name="rec_screen_on">Keep the screen on</string>
     <string name="rec_screen_on_info">While the recording screen is open.</string>
     <string name="rec_storage">Storage</string>
