@@ -1,9 +1,9 @@
 # screens-tablet: success
 
-- commit: 989df6fc16e71c7b847e847c18d75782e52f40fb
+- commit: 6ef57a13e98e9a082f5d93b079203be511f6da90
 - ref: checks-0.4
-- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47241638041
-- time: 2026-12-04T01:31:44Z
+- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47245468436
+- time: 2026-12-04T02:12:33Z
 
 ## Errors
 ```
@@ -71,7 +71,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/app/src/
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796347069823.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796349479325.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/build/reports/problems/problems-report.html
 
@@ -81,7 +81,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 41s
+BUILD SUCCESSFUL in 1m 54s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 
@@ -102,7 +102,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 - Settings > Recycle bin: opened a new screen or dialog
 - Settings > About Recycle bin: opened a new screen or dialog
 - Settings > Privacy and security: opened a new screen or dialog
-- Settings > Advanced: opened a new screen or dialog
+- Settings > Advanced: opened another app (com.android.chrome)
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen or dialog
 
@@ -123,7 +123,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 - Settings > Recycle bin: opened a new screen or dialog
 - Settings > About Recycle bin: opened a new screen or dialog
 - Settings > Privacy and security: opened a new screen or dialog
-- Settings > Advanced: opened a new screen or dialog
+- Settings > Advanced: opened another app (com.android.chrome)
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen or dialog
 
