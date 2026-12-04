@@ -148,7 +148,17 @@ class RecordActivity : RecBaseActivity() {
         buttons.addView(round(R.drawable.rec_ic_tick, getString(R.string.rec_save), saveBg, PlentyTheme.onColor(saveBg), 60) { save() })
         col.addView(buttons)
         col.addView(PlentyUi.text(this, getString(R.string.rec_screen_off), 0.8f, muted).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(16), dp(8), 0) })
-        root.addView(col, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        // scrolls when it doesn't fit (a phone turned sideways, the largest text); the buttons stay at the bottom when it does
+        root.addView(android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        // above the navigation bar, a tablet's taskbar and the keyboard, so Save and Pause are never under them
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(col) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars() or androidx.core.view.WindowInsetsCompat.Type.ime())
+            v.setPadding(dp(20) + bars.left, dp(18), dp(20) + bars.right, dp(24) + bars.bottom)
+            insets
+        }
         setContentView(root)
         top.colour()
     }

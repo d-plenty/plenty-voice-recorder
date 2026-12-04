@@ -94,11 +94,11 @@ class RecSettingsActivity : RecBaseActivity() {
                 ),
             ),
             backupRows = listOf(
-                SettingsRow.Action(s(R.string.rec_folder_save), s(R.string.rec_folder_save_info)) {
+                SettingsRow.Action(s(R.string.rec_folder_save), s(R.string.rec_folder_save_info), icon = org.fossify.commons.R.drawable.plenty_ic_backup) {
                     folderSave = true
                     pickFolder.launch(null)
                 },
-                SettingsRow.Action(s(R.string.rec_folder_add), s(R.string.rec_folder_add_info)) {
+                SettingsRow.Action(s(R.string.rec_folder_add), s(R.string.rec_folder_add_info), icon = org.fossify.commons.R.drawable.plenty_ic_import) {
                     folderSave = false
                     pickFolder.launch(null)
                 },
