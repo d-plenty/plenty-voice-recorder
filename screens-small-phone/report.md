@@ -45,7 +45,7 @@ Settings > Language and region
 
 - Settings > Language and region: opened a new screen or dialog
 
-- Settings > Notification settings: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Notification settings: opened another app (com.android.settings)
 
 ![Settings > About Notification settings](shots/011-settings-about-notification-settings.png)  
 Settings > About Notification settings
