@@ -129,7 +129,7 @@ Settings > About
 ## Scenarios (checked on the server)
 
 
-- first install, after the Plenty Connect app: {"devices": [["Old Pixel", "dev_VQOIXHkV.", "removed", null], ["Work phone", "dev_xmKPuAEM.", "on", null], ["Google sdk_gphone64_x86_64", "dev_EYIrW9OF.", "on", null]], "records": {"recordings": {"(other)": 2}}}
+- first install, after the Plenty Connect app: {"devices": [["Old Pixel", "dev_m7byib_R.", "removed", null], ["Work phone", "dev_Z70cVZF4.", "on", null], ["Google sdk_gphone64_x86_64", "dev_ubZgiflv.", "on", null]], "records": {"recordings": {"(other)": 2}}}
 
 ![reinstalled: first open 1](shots/025-reinstalled-first-open-1.png)  
 reinstalled: first open 1
@@ -143,7 +143,7 @@ reinstalled: first open 3
 ![reinstalled: after Use Plenty Connect](shots/028-reinstalled-after-use-plenty-connect.png)  
 reinstalled: after Use Plenty Connect
 
-- uninstalled and installed again: {"devices": [["Old Pixel", "dev_VQOIXHkV.", "removed", null], ["Work phone", "dev_xmKPuAEM.", "on", null], ["Google sdk_gphone64_x86_64", "dev_EYIrW9OF.", "removed", "dev_kRSEXtf-30QG"], ["Google sdk_gphone64_x86_64", "dev_kRSEXtf-.", "on", null]], "records": {"recordings": {"(other)": 2}}}
+- uninstalled and installed again: {"devices": [["Old Pixel", "dev_m7byib_R.", "removed", null], ["Work phone", "dev_Z70cVZF4.", "on", null], ["Google sdk_gphone64_x86_64", "dev_ubZgiflv.", "removed", "dev_SiRi7flztcKC"], ["Google sdk_gphone64_x86_64", "dev_SiRi7flz.", "on", null]], "records": {"recordings": {"(other)": 2}}}
 
 ![reinstalled: main screen](shots/029-reinstalled-main-screen.png)  
 reinstalled: main screen
@@ -154,7 +154,7 @@ Plenty Connect page
 ![left Plenty Connect](shots/031-left-plenty-connect.png)  
 left Plenty Connect
 
-- left and joined again: {"devices": [["Old Pixel", "dev_VQOIXHkV.", "removed", null], ["Work phone", "dev_xmKPuAEM.", "on", null], ["Google sdk_gphone64_x86_64", "dev_EYIrW9OF.", "removed", "dev_kRSEXtf-30QG"], ["Google sdk_gphone64_x86_64", "dev_kRSEXtf-.", "on", null]], "records": {"recordings": {"(other)": 2}}}
+- left and joined again: {"devices": [["Old Pixel", "dev_m7byib_R.", "removed", null], ["Work phone", "dev_Z70cVZF4.", "on", null], ["Google sdk_gphone64_x86_64", "dev_ubZgiflv.", "removed", "dev_SiRi7flztcKC"], ["Google sdk_gphone64_x86_64", "dev_SiRi7flz.", "on", null]], "records": {"recordings": {"(other)": 2}}}
 # The test household
 
 - Declan (admin): the app on the emulator joins as him.
@@ -171,5 +171,5 @@ left Plenty Connect
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.12.0 on port 8787, data in /tmp/household-e5z7MG
+Plenty Connect 0.15.0 on port 8787, data in /tmp/household-FHiL7I
 ```
