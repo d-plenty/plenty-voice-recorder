@@ -94,7 +94,7 @@ Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen or dialog
 
-- Settings > Advanced: opened another app (com.google.android.youtube)
+- Settings > Advanced: opened another app (com.google.android.permissioncontroller)
 
 
 ## dark
@@ -189,9 +189,16 @@ Settings > Privacy and security
 
 - Settings > Advanced: opened another app (com.google.android.youtube)
 
+- Settings > Help: opened another app (com.android.chrome)
+
+![Settings > About](shots/039-settings-about.png)  
+Settings > About
+
+- Settings > About: opened a new screen or dialog
+
 
 ## The icon on the home screen
 
 
-![app drawer](shots/039-app-drawer.png)  
+![app drawer](shots/040-app-drawer.png)  
 app drawer
