@@ -27,21 +27,19 @@
     <string name="rec_on_server">Saved to your server</string>
     <string name="rec_on_server_only">On your server: tap to fetch and play</string>
     <string name="rec_waiting">Waiting to save to your server</string>
-    <string name="rec_too_big">Too long to save to your server (over about 50 minutes at high quality, or 100 at standard)</string>
-    <string name="rec_too_big_short">Too long for your server: kept on this phone</string>
+    <string name="rec_too_big">Too big to save to your server (over 4 GB)</string>
+    <string name="rec_too_big_short">Too big for your server: kept on this phone</string>
     <string name="rec_recovered">Recovered recording</string>
     <string name="rec_rename">Rename</string>
     <string name="rec_star">Star</string>
     <string name="rec_unstar">Take the star off</string>
-    <string name="rec_add_note">Note</string>
-    <string name="rec_note_hint">What it\'s about</string>
+    <string name="rec_note_hint">What it\'s about: who was there, what was decided…</string>
     <string name="rec_share">Share</string>
     <string name="rec_delete">Delete</string>
     <string name="rec_delete_title">Delete %s?</string>
-    <string name="rec_delete_sure">It\'s deleted from this phone and your server. This can\'t be undone.</string>
     <string name="rec_send_nearby">Send to a phone nearby</string>
     <string name="rec_send_nearby_title">Send “%s”</string>
-    <string name="rec_nearby_hint">On the other phone, open Plenty Voice Recorder, go to Settings, Move your data, then Scan another phone\'s code. Both phones need to be on the same Wi-Fi. Keep this open until it\'s done.</string>
+    <string name="rec_nearby_hint">On the other phone, open Plenty Voice Recorder, go to Settings, Your data, then Scan another phone\'s code. Both phones need to be on the same Wi-Fi. Keep this open until it\'s done. Its description, transcript and markers go with it.</string>
     <string name="rec_nearby_too_big">This recording\'s too big to send this way. Use Share instead (Quick Share or Bluetooth).</string>
     <string name="rec_save">Save</string>
 
@@ -64,7 +62,6 @@
     <string name="rec_paused">Paused</string>
     <string name="rec_paused_call">Paused for a call</string>
     <string name="rec_paused_mic">Paused: another app is using the microphone</string>
-    <string name="rec_starting">Starting…</string>
     <string name="rec_carry_on">Carry on</string>
     <string name="rec_name">Name</string>
     <string name="rec_recording_word">Recording</string>
@@ -81,18 +78,16 @@
     <string name="rec_too_short">That was too short to save.</string>
     <string name="rec_still_recording">Still recording. The notification brings you back.</string>
     <string name="rec_needs_mic">Plenty Voice Recorder needs the microphone to record. If you said no before, allow it in the phone\'s Settings, Apps, Voice Recorder, Permissions.</string>
-    <string name="rec_screen_off">Keeps recording with the screen off, and pauses for phone calls. Saves to your household server when you\'re home.</string>
-    <string name="rec_quality_high_chip">High quality · M4A</string>
-    <string name="rec_quality_standard_chip">Standard quality · M4A</string>
+    <string name="rec_screen_off">Keeps recording with the screen off, and pauses for phone calls. Saves to your household server when it can.</string>
     <string name="rec_channel">Recording</string>
 
     <!-- Settings -->
-    <string name="rec_settings_desc">Recording quality, storage, Plenty Connect, and the look of the app.</string>
+    <string name="rec_settings_desc">How recordings are made and transcribed, Plenty Connect, your data, and the look of the app.</string>
     <string name="rec_section">Recording</string>
     <string name="rec_recording_page">Recording</string>
-    <string name="rec_recording_desc">How good recordings sound, and how much room they take.</string>
+    <string name="rec_recording_desc">What new recordings are made as, which microphone they use, and shortcuts to record in one tap. Each of these can be changed for one recording, just before it starts.</string>
     <string name="rec_quality">Quality</string>
-    <string name="rec_quality_info">High (about 1 MB a minute) is best for music and meetings. Standard (about 0.5 MB a minute) is fine for voice notes and half the size.</string>
+    <string name="rec_quality_info">For M4A and MP3. High (about 1 MB a minute) is best for music and meetings. Standard (about 0.5 MB a minute) is fine for voice notes and half the size. WAV and FLAC keep everything, so they have no quality to choose.</string>
     <string name="rec_quality_high">High</string>
     <string name="rec_quality_standard">Standard</string>
     <string name="rec_screen_on">Keep the screen on</string>
@@ -105,17 +100,17 @@
     <string name="rec_version">Version</string>
     <string name="rec_licence">Licence</string>
     <string name="rec_source">Source code</string>
-    <string name="rec_privacy">Your recordings stay on this phone, and on your own Plenty Connect server if you join one. No ads, no account, no tracking.</string>
+    <string name="rec_privacy">Your recordings stay on this phone, and on your own Plenty Connect server if you join one. Transcription happens on this phone: what you say is never sent anywhere. No ads, no account, no tracking.</string>
     <string name="rec_sync_kind">Voice recordings</string>
 
     <!-- Your data -->
     <string name="rec_not_backup">That isn\'t a Plenty Voice Recorder file.</string>
     <string name="rec_imported">Added %s.</string>
-    <string name="rec_export_too_big">Your recordings come to %s, too much for one file. Use Settings, Backups and moving, Save recordings to a folder instead.</string>
+    <string name="rec_export_too_big">Your recordings come to %s, too much for one file. Use Settings, Your data, Save recordings to a folder instead.</string>
     <string name="rec_folder_save">Save recordings to a folder</string>
-    <string name="rec_folder_save_info">Every recording of yours as an ordinary sound file, with a list of their names, notes and stars. Pick a folder on the phone, an SD card, a USB stick or a cloud app.</string>
+    <string name="rec_folder_save_info">Every recording of yours as an ordinary sound file, with a list of their names, descriptions, transcripts, markers and stars. Pick a folder on the phone, an SD card, a USB stick or a cloud app.</string>
     <string name="rec_folder_add">Add recordings from a folder</string>
-    <string name="rec_folder_add_info">From a folder saved here (with their names and notes), or any sound files. Ones already here are left out.</string>
+    <string name="rec_folder_add_info">From a folder saved here (with their names, descriptions and transcripts), or any sound files. Ones already here are left out.</string>
     <string name="rec_folder_name">Voice recordings %s</string>
     <string name="rec_folder_saving">Saving your recordings…</string>
     <string name="rec_folder_adding">Adding recordings…</string>
@@ -129,4 +124,248 @@
     <string name="rec_someone">Someone</string>
     <string name="rec_phone_only">This phone only</string>
     <string name="rec_shared">Shared</string>
+    <!-- Recordings, 0.5 -->
+    <string name="rec_none_starred">No starred recordings</string>
+    <string name="rec_none_starred_hint">Star a recording (in its details, or press and hold it) to find it here.</string>
+    <string name="rec_open_details">Details and transcript</string>
+    <string name="rec_has_transcript">Has a transcript</string>
+    <string name="rec_recording_now_short">Recording: tap to see it</string>
+    <string name="rec_more">More</string>
+    <string name="rec_on">On</string>
+    <string name="rec_off">Off</string>
+
+    <!-- Formats -->
+    <string name="rec_format">Format</string>
+    <string name="rec_format_info">M4A is small and plays everywhere: the best choice for most things. WAV keeps every bit of the sound but is big (about 5 MB a minute). FLAC keeps every bit too, at about half WAV\'s size. MP3 plays on anything ever made. 3GP is the smallest, made for voice (always 16 kHz mono).</string>
+    <string name="rec_format_m4a">small, plays everywhere</string>
+    <string name="rec_format_wav">every bit kept, big</string>
+    <string name="rec_format_flac">every bit kept, half WAV\'s size</string>
+    <string name="rec_format_mp3">plays on anything</string>
+    <string name="rec_format_3gp">smallest, for voice</string>
+    <string name="rec_codec_aac">AAC</string>
+    <string name="rec_codec_pcm">uncompressed PCM</string>
+    <string name="rec_codec_flac">lossless</string>
+    <string name="rec_codec_mp3">MPEG audio</string>
+    <string name="rec_codec_amr">AMR-WB voice</string>
+    <string name="rec_rate">Sample rate</string>
+    <string name="rec_rate_info">How finely the sound is measured. 44.1 kHz (CD quality) suits almost everything. 48 kHz is what video uses. 16 kHz is plenty for speech and much smaller in WAV and FLAC. 8 kHz sounds like an old phone call.</string>
+    <string name="rec_rate_8">phone-call quality</string>
+    <string name="rec_rate_16">speech</string>
+    <string name="rec_rate_44">CD quality</string>
+    <string name="rec_rate_48">video</string>
+    <string name="rec_3gp_fixed">16 kHz mono (3GP)</string>
+    <string name="rec_channels">Channels</string>
+    <string name="rec_channels_info">Mono is one channel: right for voices, and half the size. Stereo is left and right, for music or a room you want to hear around you (it needs a phone with two microphones; if it hasn\'t, it records in mono).</string>
+    <string name="rec_mono">Mono</string>
+    <string name="rec_stereo">Stereo</string>
+    <string name="rec_mono_long">Mono (one channel)</string>
+    <string name="rec_stereo_long">Stereo (left and right)</string>
+    <string name="rec_bitrate">Bit rate</string>
+    <string name="rec_defaults">For new recordings</string>
+    <string name="rec_defaults_note">These are what each recording starts with. Any of them can be changed for one recording on the recording screen, before you tap Record.</string>
+
+    <!-- Microphone -->
+    <string name="rec_microphone">Microphone</string>
+    <string name="rec_microphone_info">Automatic uses whatever the phone thinks is best (a headset\'s microphone when one is plugged in). Choices for a wired, USB or Bluetooth microphone show when one is connected.</string>
+    <string name="rec_mic_auto">Automatic</string>
+    <string name="rec_mic_builtin">Phone\'s microphone</string>
+    <string name="rec_mic_wired">Wired headset</string>
+    <string name="rec_mic_usb">USB microphone</string>
+    <string name="rec_mic_bluetooth">Bluetooth headset</string>
+    <string name="rec_bluetooth_note">A Bluetooth headset\'s microphone records like a phone call: at most 16 kHz, in mono.</string>
+    <string name="rec_noise">Reduce background noise</string>
+    <string name="rec_noise_info">Uses the phone\'s own noise reduction (the kind calls use) to quieten hum, wind and chatter. Good for voices; turn it off for music.</string>
+    <string name="rec_agc">Keep the volume steady</string>
+    <string name="rec_agc_info">Turns quiet voices up and loud ones down as you record, so everyone can be heard. Turn it off for music.</string>
+
+    <!-- While recording -->
+    <string name="rec_while_recording">While recording</string>
+    <string name="rec_start_now">Start recording straight away</string>
+    <string name="rec_start_now_info">When you tap the microphone, recording starts at once with the settings above, without the screen for choosing them. The Record shortcut on the home screen and in quick settings always starts straight away.</string>
+    <string name="rec_location_setting">Save where each recording was made</string>
+    <string name="rec_location_info">Keeps the place with each new recording (shown in its details). It\'s found on this phone and never sent anywhere else. Off unless you switch it on.</string>
+    <string name="rec_location_denied">Location wasn\'t allowed, so it stays off. You can allow it in the phone\'s Settings, Apps, Voice Recorder, Permissions.</string>
+    <string name="rec_this_recording">This recording</string>
+    <string name="rec_change_defaults">Change what new recordings start with</string>
+    <string name="rec_tap_to_start">Tap to start recording</string>
+    <string name="rec_cant_start">Recording couldn\'t start. Try again, or pick another format.</string>
+    <string name="rec_mark">Mark</string>
+    <string name="rec_mark_n">Mark (%d)</string>
+    <plurals name="rec_marks">
+        <item quantity="one">%d mark</item>
+        <item quantity="other">%d marks</item>
+    </plurals>
+    <string name="rec_marked_at">Marked %s</string>
+
+    <!-- Shortcuts -->
+    <string name="rec_shortcuts">Record in one tap</string>
+    <string name="rec_shortcut_home">Add a Record button to the home screen</string>
+    <string name="rec_shortcut_home_info">A button on your home screen that starts recording straight away. You can also press and hold the app\'s icon and drag Record out.</string>
+    <string name="rec_shortcut_home_unsupported">This phone\'s home screen doesn\'t take buttons from apps. Press and hold the app\'s icon instead: Record is there.</string>
+    <string name="rec_shortcut_long">Start recording</string>
+    <string name="rec_shortcut_tile">Add Record to quick settings</string>
+    <string name="rec_shortcut_tile_info">A Record tile in the panel you swipe down from the top of the screen.</string>
+    <string name="rec_shortcut_tile_how">Swipe down from the top of the screen twice, tap the pencil (Edit), and drag the Record tile up into your tiles.</string>
+
+    <!-- Playing -->
+    <string name="rec_playing">Playing</string>
+    <string name="rec_skip_silence">Skip silence</string>
+    <string name="rec_skip_silence_info">Skips the quiet bits while playing, so long pauses go by quickly. The recording itself isn\'t changed.</string>
+    <string name="rec_forward_10">Forward 10 seconds</string>
+    <string name="rec_position_of">At %1$s of %2$s. Swipe up or down to move five seconds.</string>
+    <string name="rec_play_from">Play from %s</string>
+
+    <!-- Details -->
+    <string name="rec_description">Description</string>
+    <string name="rec_description_add">Add a description: what it\'s about, who was there…</string>
+    <string name="rec_description_none">No description</string>
+    <string name="rec_details">Details</string>
+    <string name="rec_duration">Length</string>
+    <string name="rec_size">Size</string>
+    <string name="rec_created">Recorded</string>
+    <string name="rec_author">Recorded by</string>
+    <string name="rec_author_you">You</string>
+    <string name="rec_recorded_on">Recorded on</string>
+    <string name="rec_location">Where</string>
+    <string name="rec_no_map_app">There\'s no maps app to show it in.</string>
+    <string name="rec_markers">Markers</string>
+    <string name="rec_marker_at">Marker at %s</string>
+    <string name="rec_markers_remove">Take markers off</string>
+    <string name="rec_kept">Kept</string>
+    <string name="rec_kept_both">On this phone and your server</string>
+    <string name="rec_kept_phone">On this phone</string>
+    <string name="rec_kept_theirs">Shared with you</string>
+
+    <!-- Transcription -->
+    <string name="rec_transcription">Transcription</string>
+    <string name="rec_transcription_desc">What\'s said in your recordings, written down on this phone. Nothing you say is ever sent anywhere.</string>
+    <string name="rec_transcription_setting">Transcription</string>
+    <string name="rec_transcription_info">Writes down what\'s said, as it\'s said, using a speech model on this phone (OpenAI\'s Whisper, fine-tuned by FUTO). Nothing leaves the phone. It needs a model first: download one below (English-74 is recommended) or import your own. It works best in a quiet room with one person speaking at a time, and uses more battery while it works.</string>
+    <string name="rec_transcription_private">Transcription happens on this phone. What you say is never sent anywhere, and the models are only downloaded, from FUTO, when you tap one.</string>
+    <string name="rec_transcription_on_with">On · %s</string>
+    <string name="rec_transcribe_on_start">Start transcribing when recording starts</string>
+    <string name="rec_transcribe_on_start_info">On: every recording is transcribed from the start, and you can pause transcription on the recording screen. Off: tap Transcribe on the recording screen when you want it, for just the part you care about.</string>
+    <string name="rec_models">Models</string>
+    <string name="rec_models_note">Bigger models get more words right but take longer and use more battery and memory. English-74 is a good balance. More models, including ones for other languages, are on FUTO\'s site: download one there and import it here.</string>
+    <string name="rec_model_39_about">The quickest and smallest. Fine for clear speech on an older phone.</string>
+    <string name="rec_model_74_about">The best balance of accuracy and speed for most phones.</string>
+    <string name="rec_model_244_about">The most accurate. Slow on older phones, and needs about 1 GB of memory.</string>
+    <string name="rec_model_recommended">%s (recommended)</string>
+    <string name="rec_model_download_size">Download · %s</string>
+    <string name="rec_model_downloading">Downloading… %d%%</string>
+    <string name="rec_model_in_use">On this phone · in use</string>
+    <string name="rec_model_on_phone">On this phone</string>
+    <string name="rec_model_download_title">Download %s?</string>
+    <string name="rec_model_download_body">It\'s %s, downloaded straight from FUTO (who made it). Nothing about you is sent. Wi-Fi is best. It\'s checked to be exactly the file FUTO publishes, then used for transcription.</string>
+    <string name="rec_model_download">Download</string>
+    <string name="rec_model_stop_q">Stop downloading? What\'s downloaded so far is kept, and it carries on from there next time.</string>
+    <string name="rec_model_stop">Stop</string>
+    <string name="rec_model_stopped">Download stopped.</string>
+    <string name="rec_model_busy">Another model is downloading. Wait for it to finish.</string>
+    <string name="rec_model_no_room">There isn\'t room on this phone for it (%s). Free up some space and try again.</string>
+    <string name="rec_model_failed">The download didn\'t finish. Check the internet connection and try again: it carries on from where it stopped.</string>
+    <string name="rec_model_damaged">The download arrived damaged, so it was thrown away. Try again.</string>
+    <string name="rec_model_ready">%s is ready. New recordings can be transcribed.</string>
+    <string name="rec_model_use">Use this model</string>
+    <string name="rec_model_delete">Delete it from this phone</string>
+    <string name="rec_model_delete_info">Frees %s. Transcripts already made stay.</string>
+    <string name="rec_model_import">Import a model file</string>
+    <string name="rec_model_import_info">A whisper.cpp model (.bin) you\'ve downloaded, such as another of FUTO\'s from their site.</string>
+    <string name="rec_model_importing">Importing the model…</string>
+    <string name="rec_model_imported">Model imported and in use.</string>
+    <string name="rec_model_imported_about">A model you imported.</string>
+    <string name="rec_model_not_model">That isn\'t a transcription model (a whisper.cpp .bin file).</string>
+    <string name="rec_model_cant_read">Couldn\'t read that file.</string>
+    <string name="rec_model_wont_load">The model wouldn\'t load. It may be damaged, or too big for this phone\'s memory: try a smaller one.</string>
+    <string name="rec_model_futo">More models on FUTO\'s site</string>
+    <string name="rec_model_futo_info">FUTO\'s voice models, including other languages: download one, then import it here.</string>
+    <string name="rec_native_missing">This part of the app can\'t run on this phone.</string>
+    <string name="rec_ask_transcribe_title">Transcribe your recordings?</string>
+    <string name="rec_ask_transcribe_body">Plenty Voice Recorder can write down what\'s said as you record. It all happens on this phone: nothing you say is sent anywhere.\n\nIt needs a speech model first, a one-time download of about 80 MB (English-74). You can change this any time in Settings, Transcription.</string>
+    <string name="rec_ask_transcribe_yes">Yes, set it up</string>
+    <string name="rec_ask_transcribe_no">Not now</string>
+    <string name="rec_transcribe_this">Transcribe this recording</string>
+    <string name="rec_transcribe_this_on">From the start, with %s. You can pause it while recording.</string>
+    <string name="rec_transcribe_this_off">Off for now. Tap Transcribe while recording for the part you want.</string>
+    <string name="rec_transcribe_needs_model">Needs a model</string>
+    <string name="rec_transcribe_needs_model_info">Download a speech model (English-74 is recommended) to transcribe.</string>
+    <string name="rec_transcribe_needs_model_short">Set up</string>
+    <string name="rec_transcribe_no_model">There\'s no transcription model on this phone. Download one in Settings, Transcription: what\'s waiting is transcribed then.</string>
+    <string name="rec_transcribing">Transcribing</string>
+    <string name="rec_transcribing_short">Transcribing</string>
+    <string name="rec_transcribe_paused">Transcribe</string>
+    <string name="rec_transcribing_reading">Reading the recording…</string>
+    <plurals name="rec_transcribing_left">
+        <item quantity="one">Transcribing… %d piece to go</item>
+        <item quantity="other">Transcribing… %d pieces to go</item>
+    </plurals>
+    <plurals name="rec_pieces_left">
+        <item quantity="one">%d piece to go</item>
+        <item quantity="other">%d pieces to go</item>
+    </plurals>
+    <string name="rec_transcribe_channel">Transcribing</string>
+    <string name="rec_transcribe_stop">Stop transcribing</string>
+    <string name="rec_transcribe">Transcribe</string>
+    <string name="rec_transcribe_again">Transcribe again</string>
+    <string name="rec_transcribe_again_title">Transcribe it again?</string>
+    <string name="rec_transcribe_again_body">The transcript is made again from the start, with the model in use now. Any changes you made to it are replaced.</string>
+    <string name="rec_transcript">Transcript</string>
+    <string name="rec_transcript_none">No transcript yet.</string>
+    <string name="rec_transcript_hint">What\'s said appears here a few seconds after it\'s said.</string>
+    <string name="rec_transcript_working">Writing it down…</string>
+    <string name="rec_transcript_off_hint">Transcription is paused. Tap Transcribe to write down what\'s said from now.</string>
+    <string name="rec_transcript_about_title">About transcripts</string>
+    <string name="rec_transcript_about">Transcripts are made on this phone by a speech model (OpenAI\'s Whisper, fine-tuned by FUTO). Nothing you say is sent anywhere.\n\nTap a time to play from there. Tap a line to fix a word or delete it. Copy, share (to Plenty Notes or any app) or save it as a text or subtitle file with the buttons underneath.\n\nIt syncs with the recording to your Plenty Connect server and to anyone it\'s shared with. Models make mistakes, especially with names, accents and noise: check anything important.</string>
+    <string name="rec_line_title">Line at %s</string>
+    <string name="rec_line_edit">%s. Tap to change it.</string>
+    <string name="rec_line_delete">Delete line</string>
+    <string name="rec_copy">Copy</string>
+    <string name="rec_copied">Copied</string>
+    <string name="rec_share_text">Share</string>
+    <string name="rec_save_file">Save as a file</string>
+    <string name="rec_save_file_info">Pick how the transcript is saved.</string>
+    <string name="rec_export_txt">Plain text (.txt)</string>
+    <string name="rec_export_txt_info">Just the words, a paragraph a line.</string>
+    <string name="rec_export_timed">Text with times (.txt)</string>
+    <string name="rec_export_timed_info">Each line with when it was said: [1:05] So the plan is…</string>
+    <string name="rec_export_srt">Subtitles (.srt)</string>
+    <string name="rec_export_srt_info">For video players and editors.</string>
+    <string name="rec_export_vtt">Web subtitles (.vtt)</string>
+    <string name="rec_export_vtt_info">For web pages and some players.</string>
+
+    <!-- Trim and cut -->
+    <string name="rec_trim_cut">Trim or cut</string>
+    <string name="rec_trim">Trim: keep a part</string>
+    <string name="rec_cut">Cut: take a part out</string>
+    <string name="rec_trim_range">%1$s to %2$s</string>
+    <string name="rec_trim_result">Keeps %s</string>
+    <string name="rec_cut_result">Leaves %s</string>
+    <string name="rec_trim_start_here">Start here</string>
+    <string name="rec_trim_end_here">End here</string>
+    <string name="rec_trim_play">Play the part</string>
+    <string name="rec_trim_hint">Drag the handles at each end to pick the part. Tap the waveform to move where it plays from, then Start here or End here to set an end exactly. The transcript and markers move with the sound.</string>
+    <string name="rec_trim_save">Save</string>
+    <string name="rec_trim_as_copy">Save as a new recording</string>
+    <string name="rec_trim_as_copy_info">This one stays as it is.</string>
+    <string name="rec_trim_replace">Replace this recording</string>
+    <string name="rec_trim_replace_info">The original goes to the recycle bin for 30 days, in case you change your mind.</string>
+    <string name="rec_trim_working">Saving… this can take a moment for a long recording.</string>
+    <string name="rec_trim_failed">Couldn\'t save it. Try again, or save it as a new recording.</string>
+    <string name="rec_trim_saved">Saved as a new recording.</string>
+    <string name="rec_trim_replaced">Saved. The original is in the recycle bin.</string>
+    <string name="rec_trim_too_short">That would leave less than a second.</string>
+    <string name="rec_trim_name">%s (trimmed)</string>
+    <string name="rec_cut_name">%s (cut)</string>
+
+    <!-- Your data, About -->
+    <string name="rec_folder_section">Recordings as sound files</string>
+    <string name="rec_made_by">Made by</string>
+    <string name="rec_whats_new">What\'s new</string>
+    <string name="rec_credits">Built with</string>
+    <string name="rec_credit_whisper">Speech recognition that runs on the phone</string>
+    <string name="rec_credit_futo_title">FUTO\'s Whisper models</string>
+    <string name="rec_credit_futo">The transcription models, downloaded when you choose one</string>
+    <string name="rec_credit_lame">The MP3 encoder</string>
+    <string name="rec_credit_media3">Playing recordings, and skipping silence</string>
+    <string name="rec_credit_fossify">The open-source base of every Plenty app</string>
 </resources>

@@ -1,10 +1,6 @@
 package org.plentysoftware.recorder
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.os.Handler
-import android.os.Looper
 import org.plentysoftware.connect.Connect
 import org.plentysoftware.connect.ConnectPull
 import kotlinx.serialization.json.Json
@@ -31,8 +27,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object RecSync {
     const val RECORDINGS = "recordings"
-    /** The server takes files up to 50 MB (about 50 minutes at high quality). */
-    const val MAX_UPLOAD = 48L * 1024 * 1024
+    /** Files up to this go up in one request; bigger ones in pieces that carry on after a dropped connection. */
+    const val ONE_GO = 40L * 1024 * 1024
+    /** The most the server takes for one file (4 GB). */
+    const val MAX_UPLOAD = 4L * 1024 * 1024 * 1024 - 1
     private const val EVERY = 60 * 1000L
     private val running = AtomicBoolean(false)
 
@@ -70,8 +68,14 @@ object RecSync {
             val f = store.fileOf(r) ?: return@forEach
             if (f.length() > MAX_UPLOAD) return@forEach
             try {
-                val answer = client.upload("/api/v1/files", f.readBytes(), "audio/mp4").jsonObject
-                RecStore.safeHash(answer["hash"]?.jsonPrimitive?.contentOrNull).takeIf { it.isNotEmpty() }?.let { store.setHash(r.id, it) }
+                val type = (r.kind ?: RecFormat.M4A).mime
+                val hash = if (f.length() <= ONE_GO) {
+                    val answer = client.upload("/api/v1/files", f.readBytes(), type).jsonObject
+                    answer["hash"]?.jsonPrimitive?.contentOrNull
+                } else {
+                    uploadBig(client, f, type)
+                }
+                RecStore.safeHash(hash).takeIf { it.isNotEmpty() }?.let { store.setHash(r.id, it) }
             } catch (e: org.plentysoftware.connect.ConnectClient.ConnectException) {
                 if (e.code == "unreachable" || e.code == "not-joined") throw e // nothing else will go either
                 if (problem == null) problem = e
@@ -84,7 +88,7 @@ object RecSync {
         // and the merge goes up straight away.
         // ones kept on this phone only never go up (one that was up before is taken off the server)
         repeat(2) { pass ->
-            store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty() || (it.local && it.rev > 0)) && !(it.local && it.rev == 0L) }.chunked(200).forEach { batch ->
+            batches(store.allRaw().filter { it.dirty && (it.deleted || it.hash.isNotEmpty() || (it.local && it.rev > 0)) && !(it.local && it.rev == 0L) }).forEach { batch ->
                 val sent = batch.map { r -> RecStore.data(r).toString() }
                 val body = buildJsonObject {
                     // the second pass sends what was merged: on top of the server's copy, so it goes
@@ -136,6 +140,28 @@ object RecSync {
         problem?.let { throw it }
     }
 
+    /**
+     * The changes in groups the server takes in one go: at most 200, and well under its 8 MB a request (a long
+     * transcript can be a few hundred KB).
+     */
+    private fun batches(list: List<RecStore.Recording>): List<List<RecStore.Recording>> {
+        val out = ArrayList<List<RecStore.Recording>>()
+        var cur = ArrayList<RecStore.Recording>()
+        var size = 0L
+        for (r in list) {
+            val bytes = 300L + r.name.length + r.note.length + r.transcript.sumOf { it.text.length * 3L + 30 } + r.markers.size * 12L
+            if (cur.isNotEmpty() && (cur.size >= 200 || size + bytes > 4_000_000)) {
+                out.add(cur)
+                cur = ArrayList()
+                size = 0
+            }
+            cur.add(r)
+            size += bytes
+        }
+        if (cur.isNotEmpty()) out.add(cur)
+        return out
+    }
+
     /** The server had a newer copy than this phone's change was made on: merge, or let a delete win. */
     private fun clash(store: RecStore, r: RecStore.Recording, current: JsonObject?, sent: String) {
         val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0
@@ -169,129 +195,92 @@ object RecSync {
         override fun restore(change: ConnectPull.Change): String? = null
     }
 
-    /** A recording that's only on the server: its audio, fetched now. Call away from the main thread. */
+    /**
+     * A big recording up in 4 MB pieces (Plenty Connect 0.12 and later): each piece is a request of its own, so a
+     * dropped connection loses at most one, and the next sync carries on from where the server got to.
+     */
+    private fun uploadBig(client: org.plentysoftware.connect.ConnectClient, f: File, type: String): String? {
+        val sha = sha256(f)
+        val start = client.call("POST", "/api/v1/uploads", buildJsonObject {
+            put("size", f.length())
+            put("sha", sha)
+            put("type", type)
+        }).jsonObject
+        if (start["done"]?.jsonPrimitive?.booleanOrNull == true) return start["hash"]?.jsonPrimitive?.contentOrNull
+        val id = start["id"]?.jsonPrimitive?.contentOrNull?.takeIf { Regex("^up_[A-Za-z0-9_-]{16}$").matches(it) } ?: return null
+        val piece = (start["piece"]?.jsonPrimitive?.longOrNull ?: (4L * 1024 * 1024)).coerceIn(64L * 1024, 8L * 1024 * 1024)
+        var offset = start["offset"]?.jsonPrimitive?.longOrNull ?: 0L
+        var tries = 0
+        java.io.RandomAccessFile(f, "r").use { raf ->
+            while (offset < f.length()) {
+                val len = minOf(piece, f.length() - offset).toInt()
+                val buf = ByteArray(len)
+                raf.seek(offset)
+                raf.readFully(buf)
+                try {
+                    val a = client.upload("/api/v1/uploads/$id?offset=$offset", buf, "application/octet-stream").jsonObject
+                    if (a["done"]?.jsonPrimitive?.booleanOrNull == true) return a["hash"]?.jsonPrimitive?.contentOrNull
+                    offset = a["offset"]?.jsonPrimitive?.longOrNull ?: (offset + len)
+                    tries = 0
+                } catch (e: org.plentysoftware.connect.ConnectClient.ConnectException) {
+                    if (e.code == "unreachable" || e.code == "not-joined" || ++tries > 3) throw e
+                    // the server may have more or less than this phone thought: ask where it got to
+                    offset = client.call("GET", "/api/v1/uploads/$id").jsonObject["offset"]?.jsonPrimitive?.longOrNull ?: offset
+                }
+            }
+        }
+        return null
+    }
+
+    private fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input ->
+            val buf = ByteArray(256 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return android.util.Base64.encodeToString(md.digest(), android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+    }
+
+    /**
+     * A recording that's only on the server: its audio, fetched now. Big ones come in parts, straight to a file.
+     * Call away from the main thread.
+     */
     fun fetchAudio(context: Context, r: RecStore.Recording): Boolean {
         if (RecStore.safeHash(r.hash).isEmpty()) return false
-        val bytes = Connect.client(context).download("/api/v1/files/${r.hash}")
-        RecStore.get(context).gotAudio(r.id, bytes)
-        return true
+        val client = Connect.client(context)
+        val store = RecStore.get(context)
+        if (r.size <= ONE_GO) {
+            store.gotAudio(r.id, client.download("/api/v1/files/${r.hash}"))
+            return true
+        }
+        val tmp = File(store.dir, "fetch-${r.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(60)}.part")
+        try {
+            if (tmp.length() > r.size) tmp.delete()
+            val piece = 4L * 1024 * 1024
+            java.io.FileOutputStream(tmp, true).use { out ->
+                // carries on from what an earlier try got
+                var offset = tmp.length()
+                while (offset < r.size) {
+                    val bytes = client.download("/api/v1/files/${r.hash}?offset=$offset&length=$piece")
+                    if (bytes.isEmpty()) break
+                    out.write(bytes)
+                    offset += bytes.size
+                }
+            }
+            store.gotAudioFile(r.id, tmp)
+            return true
+        } finally {
+            // kept only if it's partway (the next try carries on)
+            if (tmp.exists() && tmp.length() >= r.size) tmp.delete()
+        }
     }
 
     fun forget(context: Context) {
         RecStore.get(context).forgetServer()
         ConnectPull(context, Connect.client(context), "recorder").reset()
-    }
-}
-
-/** Playing a recording, one at a time, with speed and skipping. */
-object Player {
-    private var mp: MediaPlayer? = null
-    var currentId: String? = null
-        private set
-    var loading = false
-        private set
-    private val listeners = ArrayList<() -> Unit>()
-    private val handler = Handler(Looper.getMainLooper())
-
-    fun onChange(l: () -> Unit) = synchronized(listeners) { listeners.add(l) }
-    fun removeListener(l: () -> Unit) = synchronized(listeners) { listeners.remove(l) }
-    private fun changed() = handler.post { synchronized(listeners) { listeners.toList() }.forEach { it() } }
-
-    val playing get() = try { mp?.isPlaying == true } catch (_: Exception) { false }
-    val position get() = try { mp?.currentPosition ?: 0 } catch (_: Exception) { 0 }
-    val length get() = try { mp?.duration ?: 0 } catch (_: Exception) { 0 }
-
-    fun toggle(context: Context, r: RecStore.Recording, problem: (String) -> Unit) {
-        if (currentId == r.id && mp != null) {
-            if (playing) mp?.pause() else mp?.start()
-            changed()
-            return
-        }
-        stop()
-        currentId = r.id
-        val store = RecStore.get(context)
-        val file = store.fileOf(r)
-        if (file != null) {
-            start(context, file)
-            return
-        }
-        // only on the server: fetch it first
-        loading = true
-        changed()
-        ensureBackgroundThread {
-            val ok = try {
-                RecSync.fetchAudio(context, r)
-            } catch (e: Exception) {
-                handler.post { problem(e.message ?: context.getString(R.string.rec_cant_fetch)) }
-                false
-            }
-            handler.post {
-                loading = false
-                val f = store.get(r.id)?.let { store.fileOf(it) }
-                if (ok && f != null && currentId == r.id) start(context, f) else { currentId = null; changed() }
-            }
-        }
-    }
-
-    private fun start(context: Context, f: File) {
-        try {
-            mp = MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                setDataSource(f.absolutePath)
-                prepare()
-                try { playbackParams = playbackParams.setSpeed(RecPrefs(context).speed) } catch (_: Exception) {}
-                setOnCompletionListener { changed() }
-                start()
-            }
-        } catch (_: Exception) {
-            mp = null
-            currentId = null
-        }
-        changed()
-        tick()
-    }
-
-    private fun tick() {
-        handler.removeCallbacksAndMessages(null)
-        handler.postDelayed(object : Runnable {
-            override fun run() {
-                if (mp == null) return
-                changed()
-                handler.postDelayed(this, 250)
-            }
-        }, 250)
-    }
-
-    fun seekBy(ms: Int) {
-        val p = mp ?: return
-        p.seekTo((p.currentPosition + ms).coerceIn(0, p.duration))
-        changed()
-    }
-
-    fun seekTo(ms: Int) {
-        mp?.seekTo(ms)
-        changed()
-    }
-
-    fun setSpeed(context: Context, speed: Float) {
-        RecPrefs(context).speed = speed
-        val p = mp ?: return
-        val was = playing
-        try {
-            p.playbackParams = p.playbackParams.setSpeed(speed)
-            if (!was) p.pause()
-        } catch (_: Exception) {
-        }
-        changed()
-    }
-
-    fun stop() {
-        handler.removeCallbacksAndMessages(null)
-        try { mp?.stop() } catch (_: Exception) {}
-        mp?.release()
-        mp = null
-        currentId = null
-        loading = false
-        changed()
     }
 }

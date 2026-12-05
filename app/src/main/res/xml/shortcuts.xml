@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: Record, straight away. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="record"
+        android:enabled="true"
+        android:icon="@mipmap/ic_shortcut_record"
+        android:shortcutShortLabel="@string/rec_record"
+        android:shortcutLongLabel="@string/rec_shortcut_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="@string/rec_application_id"
+            android:targetClass="org.plentysoftware.recorder.RecordShortcutActivity" />
+    </shortcut>
+</shortcuts>

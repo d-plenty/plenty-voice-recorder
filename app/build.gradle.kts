@@ -23,6 +23,8 @@ android {
         targetSdk = libs.versions.app.build.targetSDK.get().toInt()
         versionName = project.property("VERSION_NAME").toString()
         versionCode = project.property("VERSION_CODE").toString().toInt()
+        // the app-icon Record shortcut names the app's own package (which a debug build adds .debug to)
+        resValue("string", "rec_application_id", project.property("APP_ID").toString())
         ndk {
             // phones (64-bit and older 32-bit ARM) and the emulator the CI checks run on
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -63,11 +65,13 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        resValues = true
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            resValue("string", "rec_application_id", project.property("APP_ID").toString() + ".debug")
             ndk {
                 // debug builds are for the emulator checks and a 64-bit phone: quicker to build
                 abiFilters.clear()

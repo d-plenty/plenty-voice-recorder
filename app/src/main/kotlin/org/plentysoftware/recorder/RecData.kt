@@ -156,8 +156,8 @@ object RecData : PlentyDataSource {
             val ext = RecStore.safeExt(o.optString("ext", "m4a"))
             val fname = RecStore.fileName(id, ext)
             if (!f.renameTo(File(store.dir, fname))) return@forEach
-            store.put(RecStore.Recording(id = id, name = name, file = fname, ext = ext, seconds = seconds, made = made,
-                size = File(store.dir, fname).length(), starred = o.optBoolean("starred"), note = o.optString("note").take(RecStore.MAX_NOTE)))
+            store.put(RecStore.withDetails(RecStore.Recording(id = id, name = name, file = fname, ext = ext, seconds = seconds, made = made,
+                size = File(store.dir, fname).length()), o).copy(name = name))
             added++
         }
         if (added > 0) org.plentysoftware.connect.ConnectSync.soon(context)

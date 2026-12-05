@@ -4,6 +4,8 @@ on:
     branches: ['**']
   workflow_dispatch:
   pull_request:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +19,34 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Build Plenty Voice Recorder and run its tests
-        run: ./gradlew --no-daemon :app:assembleFossDebug :app:testFossDebugUnitTest
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:assembleFossDebug :app:testFossDebugUnitTest 2>&1 | tee build.log
+      - name: What's in the app
+        if: success()
+        run: |
+          apk=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
+          {
+            echo "# What's in the debug APK"
+            echo
+            echo "- APK: $(stat -c %s "$apk") bytes"
+            echo
+            echo '```'
+            unzip -l "$apk" | grep "\.so$"
+            echo '```'
+            echo
+            echo "## Unit tests"
+            echo '```'
+            for f in app/build/test-results/testFossDebugUnitTest/*.xml; do grep -o 'testsuite name="[^"]*" tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f"; done
+            echo '```'
+          } > report.md
+      - name: Save the report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log report.md
+          bash plenty-apps/tools/publish_ci_result.sh build "${{ job.status }}" build.log report.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: plenty-voice-recorder-debug

@@ -42,7 +42,24 @@ class RecStore private constructor(context: Context) {
         val deleted: Boolean = false,
         /** Its details as the server last had them (JSON): what a change on two phones is merged against. */
         val base: String = "",
-    )
+        /** What was said, line by line (see [Transcript]). */
+        val transcript: List<Line> = emptyList(),
+        /** Moments flagged while recording (or after), in ms. */
+        val markers: List<Long> = emptyList(),
+        /** How it was recorded: [RecFormat.id], sample rate, 1 or 2 channels, bits a second (0: not known). */
+        val format: String = "",
+        val rate: Int = 0,
+        val channels: Int = 0,
+        val bitrate: Int = 0,
+        /** Who recorded it (their Plenty Connect name, or "") and on what phone. */
+        val author: String = "",
+        val device: String = "",
+        /** Where it was recorded, "latitude,longitude" (only if you switched that on), or "". */
+        val place: String = "",
+    ) {
+        /** Its format: as recorded, or from the file's type for older or added recordings. */
+        val kind: RecFormat? get() = if (format.isNotEmpty()) RecFormat.of(format) else RecFormat.ofExt(ext)
+    }
 
     init {
         load()
@@ -134,11 +151,7 @@ class RecStore private constructor(context: Context) {
     fun merged(id: String, merged: JSONObject, rev: Long, base: String) {
         synchronized(this) {
             val r = items[id] ?: return
-            items[id] = r.copy(
-                name = cleanName(merged.optString("name")).ifEmpty { r.name }, starred = merged.optBoolean("starred"),
-                note = merged.optString("note").take(MAX_NOTE), hash = safeHash(merged.optString("file")).ifEmpty { r.hash },
-                rev = rev, base = base, dirty = true,
-            )
+            items[id] = withDetails(r, merged).copy(hash = safeHash(merged.optString("file")).ifEmpty { r.hash }, rev = rev, base = base, dirty = true)
         }
         save()
     }
@@ -173,12 +186,11 @@ class RecStore private constructor(context: Context) {
             val hash = safeHash(data.optString("file"))
             val keepFile = if (here != null && here.hash == hash) here.file else ""
             if (here != null && keepFile.isEmpty()) fileOf(here)?.delete()
-            items[id] = Recording(
-                id = id, name = cleanName(data.optString("name")).ifEmpty { "Recording" }, file = keepFile, ext = safeExt(data.optString("ext", "m4a")),
+            items[id] = withDetails(Recording(
+                id = id, name = "Recording", file = keepFile, ext = safeExt(data.optString("ext", "m4a")),
                 seconds = data.optInt("seconds"), made = data.optLong("made", System.currentTimeMillis()), size = data.optLong("size"),
-                starred = data.optBoolean("starred"), note = data.optString("note").take(MAX_NOTE), hash = hash, rev = rev, dirty = false,
-                owner = owner, share = share, base = data.toString(),
-            )
+                hash = hash, rev = rev, dirty = false, owner = owner, share = share, base = data.toString(),
+            ), data)
         }
         save()
     }
@@ -190,6 +202,26 @@ class RecStore private constructor(context: Context) {
         val tmp = File(dir, "$name.part")
         tmp.writeBytes(bytes)
         if (!tmp.renameTo(File(dir, name))) { tmp.delete(); return }
+        synchronized(this) { items[id]?.let { items[id] = it.copy(file = name) } }
+        save()
+    }
+
+    /** New lines of a recording's transcript (transcription works through it a piece at a time). */
+    fun addLines(id: String, lines: List<Line>) {
+        val r = get(id) ?: return
+        put(r.copy(transcript = Transcript.append(r.transcript, lines)))
+    }
+
+    fun setTranscript(id: String, lines: List<Line>) {
+        val r = get(id) ?: return
+        put(r.copy(transcript = lines))
+    }
+
+    /** The audio fetched from the server in parts, already in a file in [dir]: moved into place. */
+    fun gotAudioFile(id: String, file: File) {
+        val r = get(id) ?: return
+        val name = fileName(id, r.ext)
+        if (!file.renameTo(File(dir, name))) return
         synchronized(this) { items[id]?.let { items[id] = it.copy(file = name) } }
         save()
     }
@@ -220,13 +252,13 @@ class RecStore private constructor(context: Context) {
             val a = JSONArray(listFile.readText())
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
-                val r = Recording(
+                val r = withDetails(Recording(
                     id = o.getString("id"), name = o.optString("name"), file = o.optString("localFile"), ext = safeExt(o.optString("ext", "m4a")),
-                    seconds = o.optInt("seconds"), made = o.optLong("made"), size = o.optLong("size"), starred = o.optBoolean("starred"),
-                    note = o.optString("note"), hash = o.optString("hash"), rev = o.optLong("rev"), dirty = o.optBoolean("dirty", true),
+                    seconds = o.optInt("seconds"), made = o.optLong("made"), size = o.optLong("size"),
+                    hash = o.optString("hash"), rev = o.optLong("rev"), dirty = o.optBoolean("dirty", true),
                     deleted = o.optBoolean("deleted"), share = o.optString("share", "private"), local = o.optBoolean("local"),
                     owner = o.optString("owner"), base = o.optString("base"),
-                )
+                ), o).let { if (it.name.isEmpty()) it.copy(name = o.optString("name")) else it }
                 items[r.id] = r
             }
         } catch (_: Exception) {
@@ -252,8 +284,8 @@ class RecStore private constructor(context: Context) {
         if (kept != null && !kept.renameTo(File(dir, name))) kept.copyTo(File(dir, name), overwrite = true).also { kept.delete() }
         val hash = safeHash(data.optString("file"))
         if (kept == null && hash.isEmpty()) return false
-        put(Recording(id = id, name = data.optString("name"), file = if (kept != null) name else "", ext = ext, seconds = data.optInt("seconds"),
-            made = data.optLong("made"), size = data.optLong("size"), starred = data.optBoolean("starred"), note = data.optString("note"), hash = hash))
+        put(withDetails(Recording(id = id, name = "Recording", file = if (kept != null) name else "", ext = ext, seconds = data.optInt("seconds"),
+            made = data.optLong("made"), size = data.optLong("size"), hash = hash), data))
         return true
     }
 
@@ -270,8 +302,9 @@ class RecStore private constructor(context: Context) {
         dir.listFiles()?.filter { it.isFile && it.name !in used && it.lastModified() < recent }?.forEach { f ->
             val seconds = if (f.name.startsWith("rec-") && f.length() > 0) durationOf(f) else null
             if (seconds != null && seconds > 0) {
-                put(Recording(name = nextName(app.getString(R.string.rec_recovered)), file = f.name, seconds = seconds,
-                    made = f.lastModified(), size = f.length()))
+                // a WAV, FLAC or MP3 keeps what was recorded up to a few seconds before (an M4A can't be read back)
+                put(Recording(name = nextName(app.getString(R.string.rec_recovered)), file = f.name, ext = safeExt(f.extension), seconds = seconds,
+                    made = f.lastModified() - seconds * 1000L, size = f.length(), format = RecFormat.ofExt(f.extension)?.id ?: ""))
                 recovered++
             } else {
                 f.delete()
@@ -326,9 +359,68 @@ class RecStore private constructor(context: Context) {
         @Volatile private var instance: RecStore? = null
         fun get(context: Context) = instance ?: synchronized(this) { instance ?: RecStore(context).also { instance = it } }
 
-        /** What the server keeps for a recording (the audio itself is a file on the server, named by [Recording.hash]). */
+        /**
+         * What the server keeps for a recording (the audio itself is a file on the server, named by [Recording.hash]).
+         * Details a recording doesn't have aren't written, so older recordings look the same as they did.
+         */
         fun data(r: Recording): JSONObject = JSONObject().put("name", r.name).put("file", r.hash).put("ext", r.ext)
-            .put("seconds", r.seconds).put("made", r.made).put("size", r.size).put("starred", r.starred).put("note", r.note)
+            .put("seconds", r.seconds).put("made", r.made).put("size", r.size).put("starred", r.starred).put("note", r.note).also { o ->
+                if (r.transcript.isNotEmpty()) o.put("transcript", JSONArray(r.transcript.map { JSONArray().put(it.start).put(it.end).put(it.text) }))
+                if (r.markers.isNotEmpty()) o.put("markers", JSONArray(r.markers))
+                if (r.format.isNotEmpty()) o.put("format", r.format)
+                if (r.rate > 0) o.put("rate", r.rate)
+                if (r.channels > 0) o.put("channels", r.channels)
+                if (r.bitrate > 0) o.put("bitrate", r.bitrate)
+                if (r.author.isNotEmpty()) o.put("author", r.author)
+                if (r.device.isNotEmpty()) o.put("device", r.device)
+                if (r.place.isNotEmpty()) o.put("place", r.place)
+            }
+
+        /** A recording's details (name, star, note, transcript, markers, how and where it was made) from [o]. */
+        fun withDetails(r: Recording, o: JSONObject): Recording = r.copy(
+            name = cleanName(o.optString("name")).ifEmpty { r.name },
+            starred = o.optBoolean("starred"),
+            note = o.optString("note").take(MAX_NOTE),
+            transcript = lines(o.optJSONArray("transcript")),
+            markers = markers(o.optJSONArray("markers")),
+            format = o.optString("format").takeIf { f -> RecFormat.entries.any { it.id == f } } ?: "",
+            rate = o.optInt("rate").coerceIn(0, 384_000),
+            channels = o.optInt("channels").coerceIn(0, 8),
+            bitrate = o.optInt("bitrate").coerceIn(0, 10_000_000),
+            author = cleanName(o.optString("author")),
+            device = cleanName(o.optString("device")),
+            place = safePlace(o.optString("place")),
+        )
+
+        /** A transcript from JSON: [[start, end, "text"], ...], in time order, within [Transcript.MAX_CHARS]. */
+        fun lines(a: JSONArray?): List<Line> {
+            if (a == null) return emptyList()
+            val out = ArrayList<Line>()
+            var total = 0
+            for (i in 0 until a.length()) {
+                val l = a.optJSONArray(i) ?: continue
+                val text = l.optString(2).replace(Regex("[\\p{Cntrl}&&[^\n]]"), " ").take(4000)
+                if (total + text.length > Transcript.MAX_CHARS) break
+                total += text.length
+                out.add(Line(l.optLong(0).coerceAtLeast(0), l.optLong(1).coerceAtLeast(0), text))
+            }
+            return out.sortedBy { it.start }
+        }
+
+        fun markers(a: JSONArray?): List<Long> {
+            if (a == null) return emptyList()
+            return (0 until minOf(a.length(), 1000)).map { a.optLong(it) }.filter { it >= 0 }.distinct().sorted()
+        }
+
+        /** "latitude,longitude" with sensible numbers, or "". */
+        fun safePlace(p: String?): String {
+            val parts = p?.split(",") ?: return ""
+            if (parts.size != 2) return ""
+            val lat = parts[0].trim().toDoubleOrNull() ?: return ""
+            val lon = parts[1].trim().toDoubleOrNull() ?: return ""
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return ""
+            return "%.5f,%.5f".format(java.util.Locale.US, lat, lon)
+        }
 
         /** 3:15, or 1:02:03. */
         fun duration(seconds: Int): String {
@@ -360,4 +452,74 @@ class RecPrefs(context: Context) {
     var filter: String
         get() = p.getString("filter", "all") ?: "all"
         set(v) = p.edit().putString("filter", v).apply()
+
+    // ---------------------------------------------------------------- recording
+
+    /** The format new recordings are made in ([RecFormat.id]): M4A unless changed. */
+    var format: RecFormat
+        get() = RecFormat.of(p.getString("format", null))
+        set(v) = p.edit().putString("format", v.id).apply()
+
+    var rate: Int
+        get() = p.getInt("rate", RecFormat.DEFAULT_RATE).takeIf { it in RecFormat.RATES } ?: RecFormat.DEFAULT_RATE
+        set(v) = p.edit().putInt("rate", v).apply()
+
+    /** 1 (mono) or 2 (stereo). */
+    var channels: Int
+        get() = p.getInt("channels", 1).coerceIn(1, 2)
+        set(v) = p.edit().putInt("channels", v).apply()
+
+    /** What new recordings are made with, as set in Settings. */
+    val spec get() = RecSpec(format, rate, channels, quality)
+
+    /** Which microphone: [Mics.AUTO] or a kind ("builtin", "wired", "usb", "bluetooth"). */
+    var mic: String
+        get() = p.getString("mic", Mics.AUTO) ?: Mics.AUTO
+        set(v) = p.edit().putString("mic", v).apply()
+
+    var noiseReduction: Boolean
+        get() = p.getBoolean("noise", false)
+        set(v) = p.edit().putBoolean("noise", v).apply()
+
+    var autoVolume: Boolean
+        get() = p.getBoolean("agc", false)
+        set(v) = p.edit().putBoolean("agc", v).apply()
+
+    /** Save where each recording was made (off unless switched on). */
+    var location: Boolean
+        get() = p.getBoolean("location", false)
+        set(v) = p.edit().putBoolean("location", v).apply()
+
+    /** Start recording as soon as the recording screen opens, without its Record button. */
+    var startStraightAway: Boolean
+        get() = p.getBoolean("start_now", false)
+        set(v) = p.edit().putBoolean("start_now", v).apply()
+
+    // ---------------------------------------------------------------- transcription
+
+    /** Transcription is on (it's offered the first time you record). */
+    var transcription: Boolean
+        get() = p.getBoolean("transcription", false)
+        set(v) = p.edit().putBoolean("transcription", v).apply()
+
+    /** Whether you've been asked about transcription yet. */
+    var askedTranscription: Boolean
+        get() = p.getBoolean("asked_transcription", false)
+        set(v) = p.edit().putBoolean("asked_transcription", v).apply()
+
+    /** Start transcribing as each recording starts (otherwise, with the Transcribe button while recording). */
+    var transcribeOnStart: Boolean
+        get() = p.getBoolean("transcribe_on_start", true)
+        set(v) = p.edit().putBoolean("transcribe_on_start", v).apply()
+
+    /** The model picked ([Models.Model.id]), or "" for the best one there. */
+    var model: String
+        get() = p.getString("model", "") ?: ""
+        set(v) = p.edit().putString("model", v).apply()
+
+    // ---------------------------------------------------------------- playing
+
+    var skipSilence: Boolean
+        get() = p.getBoolean("skip_silence", false)
+        set(v) = p.edit().putBoolean("skip_silence", v).apply()
 }
