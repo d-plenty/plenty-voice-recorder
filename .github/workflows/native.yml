@@ -1,0 +1,79 @@
+name: Native
+# Checks the app's native code on a computer, with the real transcription models: each of FUTO's English models
+# (the ones Settings, Transcription offers) is downloaded, its size and SHA-256 noted, loaded the way the app
+# loads it and given a test recording to transcribe, with the normal window and the quick one the app uses for
+# FUTO's models. MP3 is made at the rates the app offers. The report goes to ci-results (folder "native").
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - 'app/src/main/cpp/**'
+      - 'app/src/main/kotlin/org/plentysoftware/recorder/Models.kt'
+      - '.github/workflows/native.yml'
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+      - name: Build the native code for this computer
+        run: |
+          set -o pipefail
+          cmake -S app/src/main/cpp -B host -DREC_HOST_TEST=ON -DCMAKE_BUILD_TYPE=Release 2>&1 | tail -3 | tee build.log
+          cmake --build host -j4 --target rec_host_test 2>&1 | tail -20 | tee -a build.log
+      - name: Get FUTO's English models
+        run: |
+          sudo apt-get install -y -qq ffmpeg xxd > /dev/null 2>&1 || true
+          mkdir -p models
+          for m in 39 74 244; do
+            curl -fsSL --retry 3 -o models/english-$m.bin "https://keyboard.futo.org/voice-input-english-$m.bin"
+          done
+      - name: Transcribe and make MP3s
+        run: |
+          set -o pipefail
+          {
+            echo "# Native check"
+            echo
+            echo "## Models"
+            echo
+            echo "| Model | Bytes | SHA-256 | First bytes |"
+            echo "| --- | --- | --- | --- |"
+            for m in 39 74 244; do
+              f=models/english-$m.bin
+              echo "| English-$m | $(stat -c %s $f) | $(sha256sum $f | cut -d' ' -f1) | $(head -c 4 $f | xxd -p) |"
+            done
+            echo
+            echo "## Transcribing samples/jfk.wav (11 s)"
+            s=app/src/main/cpp/whisper.cpp/samples/jfk.wav
+            for m in 39 74 244; do
+              for ctx in 0 768; do
+                echo
+                echo "### English-$m, audio_ctx $ctx"
+                echo '```'
+                ./host/rec_host_test transcribe models/english-$m.bin $s $ctx 2>&1 || echo "FAILED rc=$?"
+                echo '```'
+              done
+            done
+            echo
+            echo "## MP3"
+            ffmpeg -v error -y -i $s -ar 44100 -ac 2 st44.wav
+            ffmpeg -v error -y -i $s -ar 8000 -ac 1 mo8.wav
+            ffmpeg -v error -y -i $s -ar 48000 -ac 1 mo48.wav
+            for t in "st44.wav 192" "mo8.wav 64" "mo48.wav 128" "$s 128"; do
+              set -- $t
+              ./host/rec_host_test mp3 $1 out.mp3 $2 && echo "- $1 at $2 kbps: $(ffprobe -v error -show_entries stream=codec_name,sample_rate,channels,bit_rate:format=duration -of csv=p=0 out.mp3 | tr '\n' ' ')" || echo "- $1: FAILED"
+            done
+          } 2>&1 | tee report.md
+          ! grep -q FAILED report.md
+      - name: Save the report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log report.md
+          bash plenty-apps/tools/publish_ci_result.sh native "${{ job.status }}" build.log report.md
