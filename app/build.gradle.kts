@@ -23,6 +23,30 @@ android {
         targetSdk = libs.versions.app.build.targetSDK.get().toInt()
         versionName = project.property("VERSION_NAME").toString()
         versionCode = project.property("VERSION_CODE").toString().toInt()
+        ndk {
+            // phones (64-bit and older 32-bit ARM) and the emulator the CI checks run on
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
+        externalNativeBuild {
+            cmake {
+                // transcription is far too slow unoptimised, so even debug builds get the release flags
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // ggml picks this phone's fastest version of its code by loading it from the app's library folder,
+            // so the libraries are unpacked there on install
+            useLegacyPackaging = true
+        }
     }
 
     signingConfigs {
@@ -44,6 +68,11 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            ndk {
+                // debug builds are for the emulator checks and a 64-bit phone: quicker to build
+                abiFilters.clear()
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
         release {
             isMinifyEnabled = true
@@ -86,5 +115,6 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.work)
+    implementation(libs.media3.exoplayer)
     testImplementation(libs.junit)
 }

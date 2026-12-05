@@ -14,6 +14,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version = "1.1.0" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version = "1.4.0" }
 androidx-work = { module = "androidx.work:work-runtime-ktx", version = "2.10.0" }
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version = "1.8.0" }
 junit = { module = "junit:junit", version = "4.13.2" }
 
 [plugins]
