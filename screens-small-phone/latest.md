@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: 218c914f82acce58d83d272cfca25d22e2aeca77
+- commit: 6d5006c8192988ba6f9c74e9cd8ed9e8ff5a9fba
 - ref: main
-- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47339456851
-- time: 2026-12-04T13:52:05Z
+- run: https://github.com/plentysoftware/plenty-voice-recorder/actions/runs/47450335180
+- time: 2026-12-05T00:40:40Z
 
 ## Errors
 ```
@@ -71,7 +71,7 @@ w: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/app/src/
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796391607090.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796430567367.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-voice-recorder/plenty-voice-recorder/build/reports/problems/problems-report.html
 
@@ -81,7 +81,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 22s
+BUILD SUCCESSFUL in 1m 47s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 
@@ -112,7 +112,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 - Settings > Make it yours: opened a new screen or dialog
 - Settings > Accessibility: opened a new screen or dialog
 - Settings > Language and region: opened a new screen or dialog
-- Settings > Notification settings: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Notification settings: opened another app (com.android.settings)
 - Settings > About Notification settings: opened a new screen or dialog
 - Settings > Plenty Connect: opened a new screen or dialog
 - Settings > Your data: opened a new screen or dialog
