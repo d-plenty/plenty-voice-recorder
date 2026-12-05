@@ -300,8 +300,8 @@ object Recorder {
         device?.let { try { r.setPreferredDevice(it) } catch (_: Exception) {} }
         // noise reduction and steady volume, if the phone has them and they're on
         effects.clear()
-        if (prefs.noiseReduction && NoiseSuppressor.isAvailable()) NoiseSuppressor.create(r.audioSessionId)?.let { it.enabled = true; effects.add(it) }
-        if (prefs.autoVolume && AutomaticGainControl.isAvailable()) AutomaticGainControl.create(r.audioSessionId)?.let { it.enabled = true; effects.add(it) }
+        if (prefs.noiseReduction && NoiseSuppressor.isAvailable()) NoiseSuppressor.create(r.audioSessionId)?.let { it.setEnabled(true); effects.add(it) }
+        if (prefs.autoVolume && AutomaticGainControl.isAvailable()) AutomaticGainControl.create(r.audioSessionId)?.let { it.setEnabled(true); effects.add(it) }
 
         val rid = UUID.randomUUID().toString()
         val f = File(dir, "rec-${System.currentTimeMillis()}.${s.format.ext}")

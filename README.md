@@ -39,20 +39,25 @@
   <img src="https://apps.plentysoftware.org/voice-recorder/shots/2.webp" width="200" alt="Plenty Voice Recorder: main screen, dark">
 </p>
 
-Plenty Voice Recorder records voice notes, meetings and ideas in good quality, keeps recording with the screen off, and can save every recording to your own Plenty Connect server.
+Plenty Voice Recorder records voice notes, meetings, lectures and ideas in the format you want, writes down what was said on the phone itself (nothing is sent anywhere), keeps recording with the screen off, and can save every recording to your own Plenty Connect server.
 
 > **Testing.** Plenty Voice Recorder is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
 
 ## What it does
 
-- **One tap to record**: Pause, carry on, then save or throw it away. It pauses for a phone call and carries on after.
-- **Never lost**: If the phone fills up or the app is closed, what it has so far is saved.
-- **Name and find**: Give recordings names, star the ones that matter, and search them.
-- **Play back**: Skip back and forward, and change the speed.
-- **Quality**: Standard or high quality, in .m4a files any player opens.
+- **One tap to record**: from the app, a Record button on the home screen, or a Record tile in quick settings. Pause, carry on, mark a moment, then save or throw it away. It pauses for a phone call and carries on after.
+- **Every format**: M4A (small, plays everywhere), WAV, FLAC (every bit kept, half WAV's size), MP3 and 3GP. Sample rates from 8 to 48 kHz, mono or stereo. Set your defaults, or change any of them for one recording just before it starts.
+- **Any microphone**: the phone's own, a wired or USB microphone, or a Bluetooth headset. Background noise reduction and steady volume, if the phone has them.
+- **Transcription on the phone**: what's said is written down as you record (or later, for any recording), with OpenAI's Whisper fine-tuned by FUTO and whisper.cpp. Nothing you say leaves the phone. Download English-39, English-74 (recommended) or English-244 with one tap, or import your own model. Turn it on and off while recording to write down just the part you want.
+- **Transcripts you can use**: tap a time to play from there, fix a word or delete a line, copy it, share it (to Plenty Notes or any app), or save it as text or subtitles (.srt, .vtt). Search finds words inside transcripts too.
+- **Details**: a description, who recorded it and on what, the format, sample rate, channels, bit rate, length, size, when, and (if you switch it on) where.
+- **Play back**: a waveform with your markers, skip back and forward, speed from 0.75× to 2×, and skip silence.
+- **Trim and cut**: keep just a part, or take a part out. Save it as a new recording, or replace the old one (which goes to the recycle bin for 30 days). The transcript and markers move with the sound.
+- **Never lost**: If the phone fills up or the app is closed, what it has so far is saved (WAV, FLAC and MP3 keep everything up to a few seconds before).
+- **Name and find**: Give recordings names and descriptions, star the ones that matter, and search them.
 - **Share**: Send a recording to another app, or by QR code to a phone nearby (same Wi-Fi, encrypted, no server).
-- **Move them all**: Save every recording to a folder, or add recordings from one.
-- **Plenty Connect**: Every recording saved to your household server, shared with the household or just some people if you like, or kept on this phone only.
+- **Move them all**: Save every recording to a folder as ordinary sound files, or add recordings from one.
+- **Plenty Connect**: Every recording saved to your household server (long ones go up in pieces that carry on after a dropped connection), with its transcript and markers, shared with the household or just some people if you like, or kept on this phone only.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
 - **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
@@ -91,14 +96,40 @@ Yes. It also pauses for a phone call and carries on after, and if the phone fill
 <details>
 <summary><b>What format are recordings, and how big?</b></summary>
 
-Ordinary .m4a files any player opens. **High** is about 1 MB a minute (best for music and meetings), **Standard** about 0.5 MB a minute (fine for voice notes).
+M4A unless you change it (**Settings › Recording**, or for one recording on the recording screen). About a minute of mono speech takes:
+
+| Format | Size a minute | Good for |
+|---|---|---|
+| M4A, high / standard | about 1 MB / 0.5 MB | almost everything; plays everywhere |
+| MP3, high / standard | about 1 MB / 0.5 MB | old players and car stereos |
+| FLAC | about 2.5 MB at 44.1 kHz | keeping every bit, at half WAV's size |
+| WAV | about 5 MB at 44.1 kHz | editing in other software |
+| 3GP | about 0.2 MB | long voice notes on a full phone (always 16 kHz mono) |
+
+Stereo doubles WAV and FLAC and adds half to M4A and MP3. 16 kHz is plenty for speech and a third the size in WAV and FLAC.
+
+</details>
+
+<details>
+<summary><b>How does transcription work? Is it private?</b></summary>
+
+It runs entirely on your phone with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and one of [FUTO's Whisper models](https://keyboard.futo.tech/voice-input-models) (OpenAI's Whisper, fine-tuned to be quick on phones). What you say is never sent anywhere. The first time you record, the app asks if you'd like it; it then needs a model, downloaded once from FUTO in **Settings › Transcription** (English-74, about 80 MB, is recommended; English-39 is quicker, English-244 more accurate). You can also download any of FUTO's models (including other languages) from their site and **Import a model file**.
+
+Words appear a few seconds after they're said. Turn **Start transcribing when recording starts** off to choose when: tap **Transcribe** on the recording screen for just the part you want. Any older recording can be transcribed from its details. If you leave the app, it carries on in the background with a notification.
+
+</details>
+
+<details>
+<summary><b>Can I use a Bluetooth headset or another microphone?</b></summary>
+
+Yes. Pick it in **Settings › Recording › Microphone**, or for one recording on the recording screen (choices show when it's connected). A Bluetooth headset records like a phone call: 16 kHz mono at most.
 
 </details>
 
 <details>
 <summary><b>Where are my recordings? Can I copy them to my computer?</b></summary>
 
-Inside the app. **Settings › Backups and moving** saves every recording as an ordinary sound file to a folder you pick (the phone, an SD card, a USB stick or a cloud app), with a list of their names, notes and stars. You can add recordings from a folder too.
+Inside the app. **Settings › Your data › Save recordings to a folder** saves every recording as an ordinary sound file to a folder you pick (the phone, an SD card, a USB stick or a cloud app), with a list of their names, descriptions, transcripts, markers and stars. You can add recordings from a folder too.
 
 </details>
 
@@ -112,7 +143,7 @@ Share it to any app, or send it by QR code to a phone nearby on the same Wi-Fi (
 <details>
 <summary><b>Are recordings saved to my server?</b></summary>
 
-With Plenty Connect, every recording is saved to your household server, kept to yourself or shared with the household or some people. Recordings from your other phones take no room on this one until you play them.
+With Plenty Connect, every recording is saved to your household server with its description, transcript and markers, kept to yourself or shared with the household or some people. Long recordings (WAV and FLAC get big) go up in pieces and carry on after a dropped connection, up to 4 GB each. Recordings from your other phones take no room on this one until you play them.
 
 </details>
 
@@ -324,15 +355,22 @@ cd plenty-voice-recorder
 ./gradlew :app:assembleFossDebug
 ```
 
+The native code (whisper.cpp for transcription, LAME for MP3, in `app/src/main/cpp`) builds with the Android NDK and CMake, which Android Studio installs for you. The **Native** check builds it on a computer and transcribes a test recording with each of FUTO's models.
+
 ## Credits
 
 Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT): transcription on the phone.
+- [FUTO's Whisper models](https://keyboard.futo.tech/voice-input-models) (Apache-2.0, fine-tuned from OpenAI's Whisper): downloaded from FUTO only when you choose one. None comes with the app.
+- [LAME](https://lame.sourceforge.io) 3.100 (LGPL-2.0): MP3 recording. Its source is in `app/src/main/cpp/lame`.
+- [Media3](https://github.com/androidx/media) (Apache-2.0): playing recordings, speed and skip silence.
 
 And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
 
 ## Privacy
 
-No ads, no account, no analytics, no tracking. Your data stays on your phone, and on your own Plenty Connect server if you join one.
+No ads, no account, no analytics, no tracking. Your data stays on your phone, and on your own Plenty Connect server if you join one. Transcription happens on the phone: what you say is never sent anywhere. The only other thing the app ever downloads is a transcription model, from FUTO, when you tap one. Location is only saved with recordings if you switch it on, and is never sent anywhere but your own server.
 
 ## Part of Plenty Apps
 

@@ -37,7 +37,9 @@ object Player {
         p.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
         p.setHandleAudioBecomingNoisy(true)
         p.addListener(object : M3.Listener {
-            override fun onEvents(player: M3, events: M3.Events) = changed()
+            override fun onEvents(player: M3, events: M3.Events) {
+                changed()
+            }
         })
         exo = p
     }
